@@ -122,6 +122,8 @@ struct PromptListView: View {
 
 private struct PromptRowView: View {
     @Environment(\.locale) private var locale
+    @Environment(\.calendar) private var calendar
+    @Environment(\.timeZone) private var timeZone
     let prompt: Prompt
     let searchText: String
 
@@ -161,16 +163,39 @@ private struct PromptRowView: View {
 
                 Spacer()
 
-                Text(prompt.updatedDate, style: .relative)
-                    .accessibilityLabel(
-                        "Updated \(prompt.updatedDate.formatted(date: .abbreviated, time: .shortened))"
-                    )
+                updatedDateLabel
             }
             .font(.system(size: 12))
             .foregroundStyle(.secondary)
         }
         .padding(.vertical, 12)
         .accessibilityElement(children: .combine)
+    }
+
+    private var updatedDateLabel: some View {
+        let date = prompt.updatedDate
+        var shortStyle = Date.FormatStyle(
+            locale: locale, calendar: calendar, timeZone: timeZone
+        ).month(.abbreviated).day()
+        var localCalendar = calendar
+        localCalendar.timeZone = timeZone
+        if !localCalendar.isDate(date, equalTo: .now, toGranularity: .year) {
+            shortStyle = shortStyle.year()
+        }
+        let timestamp = date.formatted(Date.FormatStyle(
+            date: .abbreviated,
+            time: .standard,
+            locale: locale,
+            calendar: calendar,
+            timeZone: timeZone
+        ))
+        let updated = Text("Last updated: \(timestamp)")
+
+        return Text(verbatim: date.formatted(shortStyle))
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
+            .help(updated)
+            .accessibilityLabel(updated)
     }
 }
 

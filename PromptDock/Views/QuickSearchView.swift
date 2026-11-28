@@ -101,7 +101,7 @@ struct QuickSearchView: View {
         .task(id: copiedPromptID) { @MainActor in
             guard let copiedPromptID else { return }
             do {
-                try await Task.sleep(for: .milliseconds(650))
+                try await Task.sleep(for: .milliseconds(templateCopyRequest == nil ? 650 : 850))
                 guard !Task.isCancelled, self.copiedPromptID == copiedPromptID else { return }
                 onClose()
             } catch {

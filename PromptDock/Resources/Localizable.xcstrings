@@ -61,7 +61,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$lld variables detected, including %2$lld repeatable."
+            "value" : "Variables: %1$lld · Repeatable: %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已识别 %1$lld 个变量，其中 %2$lld 个可重复。"
           }
         }
       }
@@ -75,6 +81,26 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "Add an item to “%@”" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为“%@”添加一项"
+          }
+        }
+      }
+    },
+    "App Language" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "界面语言"
           }
         }
       }
@@ -164,7 +190,17 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请填写或移除“%@”中留空的项。"
+            "value" : "请填完或移除“%@”中的空白项。"
+          }
+        }
+      }
+    },
+    "Last updated: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新时间：%@"
           }
         }
       }
@@ -175,6 +211,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有匹配的提示词"
+          }
+        }
+      }
+    },
+    "Open the variable guide" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看变量用法"
+          }
+        }
+      }
+    },
+    "Prompt Body" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正文"
           }
         }
       }
@@ -205,6 +261,32 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移除第 %lld 项"
+          }
+        }
+      }
+    },
+    "Remove item %lld from “%@”" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除“%2$@”的第 %1$lld 项"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove item %1$lld from “%2$@”"
+          }
+        }
+      }
+    },
+    "Startup & Access" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动与访问"
           }
         }
       }
@@ -255,6 +337,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用方向键选择，按回车键填写变量，或按 Esc 关闭。"
+          }
+        }
+      }
+    },
+    "Variable Guide" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "变量用法"
+          }
+        }
+      }
+    },
+    "Variables" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "变量"
           }
         }
       }
@@ -403,7 +505,14 @@
 
     },
     "AI Template Assistant" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 模板助手"
+          }
+        }
+      }
     },
     "AI 模板助手" : {
 
@@ -658,7 +767,14 @@
       }
     },
     "Connection" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接设置"
+          }
+        }
+      }
     },
     "Content" : {
       "localizations" : {
@@ -827,7 +943,14 @@
       }
     },
     "Delete collection %@" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除集合 %@"
+          }
+        }
+      }
     },
     "Delete Credential" : {
 
@@ -1457,7 +1580,14 @@
       }
     },
     "Optional AI Template Assistant" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可选 AI 模板助手"
+          }
+        }
+      }
     },
     "Options" : {
       "localizations" : {
@@ -1538,7 +1668,14 @@
 
     },
     "Prompt Title" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提示词标题"
+          }
+        }
+      }
     },
     "PromptDock" : {
 
@@ -2268,7 +2405,14 @@
 
     },
     "Use {{name}} for one value, or {{filename[]}} for a repeatable list with an Add button." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用 {{名称}} 插入变量，用 {{文件名[]}} 插入可重复变量。"
+          }
+        }
+      }
     },
     "Use Default Emoji" : {
       "localizations" : {
@@ -2500,6 +2644,26 @@
     },
     "连接设置" : {
 
+    },
+    "Use tags to organize prompts across categories." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用标签归类不同分类下的提示词。"
+          }
+        }
+      }
+    },
+    "Save a search or filter as a collection." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将常用搜索或筛选条件保存为集合。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

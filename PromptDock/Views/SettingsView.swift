@@ -33,8 +33,40 @@ struct SettingsView: View {
                     Label("Privacy", systemImage: "hand.raised")
                 }
         }
-        .frame(width: 640, height: 540)
+        .frame(width: 680, height: 550)
         .onAppear { runtime.start() }
+    }
+}
+
+private struct SettingsForm<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        Form { content() }
+            .formStyle(.grouped)
+            .environment(\.defaultMinListRowHeight, 42)
+            .scrollContentBackground(.hidden)
+            .controlSize(.regular)
+            .toggleStyle(.switch)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
+            .background(Color(nsColor: .windowBackgroundColor))
+    }
+}
+
+private struct SettingsFieldRow<Content: View>: View {
+    let title: Text
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        LabeledContent {
+            content()
+                .labelsHidden()
+                .textFieldStyle(.roundedBorder)
+                .frame(width: 240)
+        } label: {
+            title
+        }
     }
 }
 
@@ -50,23 +82,28 @@ private struct ProfessionalSettingsView: View {
     @State private var notice: String?
 
     var body: some View {
-        Form {
+        SettingsForm {
             Section("Tags") {
                 if tags.isEmpty {
-                    Text("Create tags to organize prompts across categories.")
+                    Text("Use tags to organize prompts across categories.")
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(tags) { tag in
-                        HStack {
+                        HStack(spacing: 8) {
                             Label(tag.name, systemImage: "tag.fill")
-                            Spacer()
+                                .lineLimit(1)
+                                .help(tag.name)
+                            Spacer(minLength: 0)
                             Text("\(tag.promptIDs.count) prompts")
                                 .foregroundStyle(.secondary)
+                                .fixedSize()
                             Button(role: .destructive) {
                                 modelContext.delete(tag)
                                 try? modelContext.save()
                             } label: {
                                 Image(systemName: "trash")
+                                    .frame(minWidth: 32, minHeight: 32)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.borderless)
                             .accessibilityLabel("Delete tag \(tag.name)")
@@ -74,36 +111,45 @@ private struct ProfessionalSettingsView: View {
                     }
                 }
 
-                HStack {
-                    TextField("New tag", text: $newTagName)
-                    Button("Add") { addTag() }
-                        .disabled(newTagName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                SettingsFieldRow(title: Text("New tag")) {
+                    HStack(spacing: 8) {
+                        TextField("New tag", text: $newTagName, prompt: Text(verbatim: ""))
+                        Button("Add") { addTag() }
+                            .disabled(newTagName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
                 }
             }
 
             Section("Smart Collections") {
                 if collections.isEmpty {
-                    Text("Collections save a search, favorite filter, or tag combination.")
+                    Text("Save a search or filter as a collection.")
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(collections) { collection in
-                        HStack {
+                        HStack(spacing: 8) {
                             VStack(alignment: .leading) {
                                 Text(collection.name)
+                                    .lineLimit(1)
+                                    .help(collection.name)
                                 if !collection.query.isEmpty {
                                     Text(collection.query)
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                        .help(collection.query)
                                 }
                             }
-                            Spacer()
+                            Spacer(minLength: 0)
                             Text("\(prompts.filter { Phase1Service.matches($0, collection: collection, tags: tags) }.count)")
                                 .foregroundStyle(.secondary)
+                                .fixedSize()
                             Button(role: .destructive) {
                                 modelContext.delete(collection)
                                 try? modelContext.save()
                             } label: {
                                 Image(systemName: "trash")
+                                    .frame(minWidth: 32, minHeight: 32)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.borderless)
                             .accessibilityLabel("Delete collection \(collection.name)")
@@ -111,10 +157,17 @@ private struct ProfessionalSettingsView: View {
                     }
                 }
 
-                TextField("Collection name", text: $newCollectionName)
-                TextField("Search text (optional)", text: $newCollectionQuery)
-                Button("Save Smart Collection") { addCollection() }
-                    .disabled(newCollectionName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                SettingsFieldRow(title: Text("Collection name")) {
+                    TextField("Collection name", text: $newCollectionName, prompt: Text(verbatim: ""))
+                }
+                SettingsFieldRow(title: Text("Search text (optional)")) {
+                    TextField("Search text (optional)", text: $newCollectionQuery, prompt: Text(verbatim: ""))
+                }
+                HStack {
+                    Spacer()
+                    Button("Save Smart Collection") { addCollection() }
+                        .disabled(newCollectionName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
             }
 
             Section("Version History") {
@@ -122,10 +175,6 @@ private struct ProfessionalSettingsView: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
-        .padding(20)
-        .background(Color(nsColor: .windowBackgroundColor))
         .alert("Unable to Save", isPresented: Binding(
             get: { notice != nil },
             set: { if !$0 { notice = nil } }
@@ -183,21 +232,24 @@ private struct GeneralSettingsView: View {
     @State private var isSynchronizingLoginState = false
 
     var body: some View {
-        Form {
-            Section("Appearance") {
+        SettingsForm {
+            Section("App Language") {
                 Picker("Language", selection: $languageRawValue) {
                     ForEach(AppLanguage.allCases) { language in
                         Text(language.title).tag(language.rawValue)
                     }
                 }
+                .accessibilityIdentifier("settings.general.language")
             }
 
-            Section("Quick Access") {
+            Section("Startup & Access") {
                 Toggle("Show PromptDock in the menu bar", isOn: $showMenuBar)
+                    .accessibilityIdentifier("settings.general.menuBar")
                     .onChange(of: showMenuBar) { _, isVisible in
                         runtime.setMenuBarVisible(isVisible)
                     }
                 Toggle("Open at Login", isOn: $launchAtLogin)
+                    .accessibilityIdentifier("settings.general.login")
                     .onChange(of: launchAtLogin) { oldValue, newValue in
                         guard !isSynchronizingLoginState else { return }
                         do {
@@ -211,10 +263,6 @@ private struct GeneralSettingsView: View {
                     }
             }
         }
-        .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
-        .padding(20)
-        .background(Color(nsColor: .windowBackgroundColor))
         .onAppear {
             isSynchronizingLoginState = true
             launchAtLogin = LoginItemService.isEnabled
@@ -250,7 +298,7 @@ private struct ShortcutSettingsView: View {
     }
 
     var body: some View {
-        Form {
+        SettingsForm {
             Section("Global Quick Search") {
                 Toggle(
                     "Enable global quick search",
@@ -308,10 +356,6 @@ private struct ShortcutSettingsView: View {
                 }
             }
         }
-        .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
-        .padding(20)
-        .background(Color(nsColor: .windowBackgroundColor))
         .onAppear { runtime.start() }
     }
 
@@ -343,7 +387,7 @@ private struct PrivacySettingsView: View {
     @State private var notice: BackupNotice?
 
     var body: some View {
-        Form {
+        SettingsForm {
             Section("Stored on This Mac") {
                 Label("Prompts and categories", systemImage: "internaldrive")
                 Label("Category emoji and images", systemImage: "photo")
@@ -376,31 +420,35 @@ private struct PrivacySettingsView: View {
             }
 
             Section("Local Backup") {
-                HStack {
-                    Button {
-                        prepareExport()
-                    } label: {
-                        Label("Export Backup…", systemImage: "square.and.arrow.up")
-                    }
+                HStack(spacing: 12) {
+                    Text(
+                        "A backup includes prompts, favorites, categories, order, emoji, and local category images."
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
 
-                    Button {
-                        isImporting = true
-                    } label: {
-                        Label("Import Backup…", systemImage: "square.and.arrow.down")
+                    Spacer(minLength: 0)
+
+                    HStack(spacing: 8) {
+                        Button {
+                            prepareExport()
+                        } label: {
+                            Label("Export Backup…", systemImage: "square.and.arrow.up")
+                        }
+                        .accessibilityIdentifier("settings.privacy.exportBackup")
+
+                        Button {
+                            isImporting = true
+                        } label: {
+                            Label("Import Backup…", systemImage: "square.and.arrow.down")
+                        }
+                        .accessibilityIdentifier("settings.privacy.importBackup")
                     }
+                    .fixedSize()
                 }
-
-                Text(
-                    "A backup includes prompts, favorites, categories, order, emoji, and local category images."
-                )
-                .font(.caption)
-                .foregroundStyle(.secondary)
             }
         }
-        .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
-        .padding(20)
-        .background(Color(nsColor: .windowBackgroundColor))
         .fileExporter(
             isPresented: $isExporting,
             document: exportDocument,
@@ -588,8 +636,13 @@ private struct AISettingsView: View {
         }
     }
 
+    private var apiKeyTitle: String {
+        if provider == .deepSeek { return "DeepSeek API Key" }
+        return usesChinese ? "API Key 或访问令牌（可选）" : "API Key or access token (optional)"
+    }
+
     var body: some View {
-        Form {
+        SettingsForm {
             Section(
                 usesChinese ? "AI 模板助手" : "AI Template Assistant"
             ) {
@@ -613,50 +666,50 @@ private struct AISettingsView: View {
                         .tag(kind.rawValue)
                     }
                 }
+                .accessibilityIdentifier("settings.ai.provider")
                 .onChange(of: providerRawValue) { _, _ in
                     loadAPIKey()
                     status = nil
                 }
             }
 
-            Section(
-                usesChinese ? "连接设置" : "Connection"
-            ) {
+            Section("Connection") {
                 if provider == .deepSeek {
                     LabeledContent(
                         usesChinese ? "API 地址" : "API Address",
                         value: AIProviderConfiguration.deepSeekBaseURL
                     )
-                    TextField(
-                        usesChinese ? "模型" : "Model",
-                        text: $deepSeekModel
-                    )
+                    SettingsFieldRow(title: Text(usesChinese ? "模型" : "Model")) {
+                        TextField(
+                            usesChinese ? "模型" : "Model",
+                            text: $deepSeekModel,
+                            prompt: Text(verbatim: "")
+                        )
+                    }
                 } else {
-                    TextField(
-                        usesChinese
-                            ? "API 地址"
-                            : "API Address",
-                        text: $customBaseURL,
-                        prompt: Text("https://api.example.com/v1")
-                    )
-                    TextField(
-                        usesChinese ? "模型" : "Model",
-                        text: $customModel,
-                        prompt: Text("model-name")
-                    )
+                    SettingsFieldRow(title: Text(usesChinese ? "API 地址" : "API Address")) {
+                        TextField(
+                            usesChinese ? "API 地址" : "API Address",
+                            text: $customBaseURL,
+                            prompt: Text("https://api.example.com/v1")
+                        )
+                    }
+                    SettingsFieldRow(title: Text(usesChinese ? "模型" : "Model")) {
+                        TextField(
+                            usesChinese ? "模型" : "Model",
+                            text: $customModel,
+                            prompt: Text("model-name")
+                        )
+                    }
                 }
 
-                SecureField(
-                    provider == .deepSeek
-                        ? "DeepSeek API Key"
-                        : (usesChinese
-                            ? "API Key 或访问令牌（可选）"
-                            : "API Key or access token (optional)"),
-                    text: $apiKey
-                )
-                .textContentType(.password)
+                SettingsFieldRow(title: Text(apiKeyTitle)) {
+                    SecureField(apiKeyTitle, text: $apiKey, prompt: Text(verbatim: ""))
+                        .textContentType(.password)
+                        .accessibilityIdentifier("settings.ai.apiKey")
+                }
 
-                HStack {
+                HStack(spacing: 8) {
                     Label(
                         hasStoredAPIKey
                             ? (usesChinese
@@ -669,41 +722,43 @@ private struct AISettingsView: View {
                             ? "checkmark.shield"
                             : "key"
                     )
-                    .font(.caption)
+                    .font(.system(size: 12))
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
 
-                    Spacer()
+                    Spacer(minLength: 0)
 
-                    if hasStoredAPIKey {
+                    HStack(spacing: 8) {
+                        if hasStoredAPIKey {
+                            Button(
+                                usesChinese ? "删除凭证" : "Delete Credential",
+                                role: .destructive
+                            ) {
+                                deleteAPIKey()
+                            }
+                        }
+
                         Button(
-                            usesChinese ? "删除凭证" : "Delete Credential",
-                            role: .destructive
+                            usesChinese ? "存入钥匙串" : "Save to Keychain"
                         ) {
-                            deleteAPIKey()
+                            saveAPIKey()
                         }
                     }
-
-                    Button(
-                        usesChinese ? "存入钥匙串" : "Save to Keychain"
-                    ) {
-                        saveAPIKey()
-                    }
+                    .fixedSize()
                 }
-            }
 
-            Section {
-                HStack {
+                HStack(spacing: 8) {
                     if let status {
                         Label(
                             status.message,
                             systemImage: status.systemImage
                         )
-                        .font(.caption)
+                        .font(.system(size: 12))
                         .foregroundStyle(status.color)
-                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    Spacer()
+                    Spacer(minLength: 0)
 
                     if isTesting {
                         ProgressView()
@@ -715,7 +770,9 @@ private struct AISettingsView: View {
                     ) {
                         testConnection()
                     }
+                    .fixedSize()
                     .disabled(isTesting)
+                    .accessibilityIdentifier("settings.ai.testConnection")
                 }
 
                 Text(
@@ -727,10 +784,6 @@ private struct AISettingsView: View {
                 .foregroundStyle(.secondary)
             }
         }
-        .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
-        .padding(20)
-        .background(Color(nsColor: .windowBackgroundColor))
         .onAppear {
             loadAPIKey()
         }

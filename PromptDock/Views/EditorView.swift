@@ -4,6 +4,13 @@ struct EditorView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    @FocusState private var focusedField: Field?
+
+    private enum Field: Hashable {
+        case title, body
+    }
 
     private let prompt: Prompt?
     private let categories: [PromptCategory]
@@ -46,105 +53,42 @@ struct EditorView: View {
         PromptTemplate(content)
     }
 
-    private var usesChinese: Bool {
-        locale.identifier.lowercased().hasPrefix("zh")
+    private var sheetTitle: LocalizedStringKey {
+        prompt == nil ? "New Prompt" : "Edit Prompt"
     }
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("Prompt") {
-                    TextField("Title", text: $title)
-                        .accessibilityLabel("Prompt Title")
-
-                    Picker("Category", selection: $category) {
-                        ForEach(categoryOptions, id: \.self) { name in
-                            Text(
-                                BuiltInCategoryPresentation.displayName(
-                                    for: name,
-                                    locale: locale
-                                )
-                            )
-                            .tag(name)
-                        }
-                    }
-                }
-
-                Section("Content") {
-                    TextEditor(text: $content)
-                        .font(.system(size: 14))
-                        .frame(minHeight: 220)
-                        .accessibilityLabel("Prompt Content")
-
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Label {
-                            if promptTemplate.hasVariables {
-                                Text(
-                                    usesChinese
-                                        ? "已识别 \(promptTemplate.fields.count) 个变量，其中 \(promptTemplate.repeatableVariables.count) 个可重复。"
-                                        : "\(promptTemplate.fields.count) variables detected, including \(promptTemplate.repeatableVariables.count) repeatable."
-                                )
-                            } else {
-                                Text(
-                                    usesChinese
-                                        ? "输入 {{名称}} 创建普通变量；输入 {{文件名[]}} 创建可用加号扩展的重复项。"
-                                        : "Use {{name}} for one value, or {{filename[]}} for a repeatable list with an Add button."
-                                )
+            VStack(spacing: 0) {
+                GeometryReader { viewport in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 20) {
+                            VStack(alignment: .leading, spacing: 12) {
+                                titleField
+                                metadata
                             }
-                        } icon: {
-                            Image(systemName: "curlybraces")
+                            // Keep the text editor scrollable independently and let the sheet
+                            // scroll as well when the guide does not fit in the initial viewport.
+                            contentField(height: min(290, max(200, viewport.size.height - 185)))
                         }
-                        .accessibilityElement(children: .combine)
-
-                        Spacer(minLength: 8)
-
-                        Button {
-                            openWindow(id: "template-guide")
-                        } label: {
-                            Label(
-                                usesChinese ? "操作手册" : "Guide",
-                                systemImage: "questionmark.circle"
-                            )
-                        }
-                        .buttonStyle(.link)
-                        .help(
-                            usesChinese
-                                ? "打开模板变量操作手册"
-                                : "Open the template variables guide"
-                        )
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(24)
                     }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
                 }
 
-                Section("Options") {
-                    Toggle("Favorite", isOn: $isFavorite)
-                }
+                actions
             }
-            .formStyle(.grouped)
-            .scrollContentBackground(.hidden)
             .background(Color(nsColor: .windowBackgroundColor))
-            .navigationTitle(prompt == nil ? "New Prompt" : "Edit Prompt")
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 0) {
-                    Divider()
-                    HStack(spacing: 12) {
-                        Spacer()
-                        Button("Cancel") { dismiss() }
-                            .keyboardShortcut(.cancelAction)
-                        Button("Save") {
-                            save()
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .keyboardShortcut(.defaultAction)
-                        .disabled(!draft.isValid)
-                    }
-                    .padding(20)
-                }
-                .background(Color(nsColor: .windowBackgroundColor))
+            .navigationTitle(sheetTitle)
+        }
+        // This sheet belongs to a library window that is at least 820 points wide.
+        .frame(width: 600)
+        .frame(minHeight: 480, idealHeight: 560)
+        .onAppear {
+            if prompt == nil {
+                focusedField = .title
             }
         }
-        .frame(minWidth: 520, idealWidth: 580, minHeight: 480)
         .alert(
             "Unable to Save Prompt",
             isPresented: errorIsPresented
@@ -153,6 +97,131 @@ struct EditorView: View {
         } message: {
             Text(errorMessage ?? "An unknown error occurred.")
         }
+    }
+
+    private var titleField: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Title")
+                .font(.headline)
+                .accessibilityHidden(true)
+
+            TextField("Title", text: $title, prompt: Text(verbatim: ""))
+                .textFieldStyle(.roundedBorder)
+                .controlSize(.large)
+                .focused($focusedField, equals: .title)
+                .accessibilityLabel("Prompt Title")
+                .accessibilityIdentifier("editor-title")
+        }
+    }
+
+    private func contentField(height: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Prompt Body", comment: "The main text field in the prompt editor.")
+                .font(.headline)
+                .accessibilityHidden(true)
+
+            TextEditor(text: $content)
+                .font(.system(size: 14))
+                .scrollContentBackground(.hidden)
+                .padding(8)
+                .frame(height: height)
+                .background(Color(nsColor: .textBackgroundColor), in: .rect(cornerRadius: 10))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 10)
+                        .strokeBorder(
+                            focusedField == .body
+                                ? Color(nsColor: .keyboardFocusIndicatorColor)
+                                : Color(nsColor: contrast == .increased ? .labelColor : .separatorColor),
+                            lineWidth: focusedField == .body || contrast == .increased ? 2 : 1
+                        )
+                        .allowsHitTesting(false)
+                }
+                .focused($focusedField, equals: .body)
+                .accessibilityLabel("Prompt Body")
+                .accessibilityIdentifier("editor-content")
+
+            variableHelp
+        }
+    }
+
+    private var variableHelp: some View {
+        let template = promptTemplate
+
+        return HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Label {
+                if template.hasVariables {
+                    Text(
+                        "\(template.fields.count) variables detected, including \(template.repeatableVariables.count) repeatable.",
+                        comment: "The first number is the total number of template variables, the second is the number that are repeatable."
+                    )
+                } else {
+                    Text(
+                        "Use {{name}} for one value, or {{filename[]}} for a repeatable list with an Add button."
+                    )
+                }
+            } icon: {
+                Image(systemName: "curlybraces")
+            }
+            .accessibilityElement(children: .combine)
+            .fixedSize(horizontal: false, vertical: true)
+
+            Spacer(minLength: 8)
+
+            Button {
+                openWindow(id: "template-guide")
+            } label: {
+                Label(
+                    "Variable Guide",
+                    systemImage: "questionmark.circle"
+                )
+            }
+            .buttonStyle(.link)
+            .fixedSize()
+            .help("Open the variable guide")
+        }
+        .font(.system(size: 12))
+        .foregroundStyle(contrast == .increased ? .primary : .secondary)
+    }
+
+    private var metadata: some View {
+        HStack(spacing: 12) {
+            Picker("Category", selection: $category) {
+                ForEach(categoryOptions, id: \.self) { name in
+                    Text(BuiltInCategoryPresentation.displayName(for: name, locale: locale))
+                        .tag(name)
+                }
+            }
+            .pickerStyle(.menu)
+            .frame(maxWidth: 260, alignment: .leading)
+
+            Spacer(minLength: 8)
+
+            Toggle("Favorite", isOn: $isFavorite)
+                .toggleStyle(.checkbox)
+                .fixedSize()
+        }
+        .frame(minHeight: 32)
+    }
+
+    private var actions: some View {
+        VStack(spacing: 0) {
+            Divider()
+            HStack(spacing: 12) {
+                Spacer()
+                Button("Cancel") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                    .accessibilityIdentifier("editor-cancel")
+                Button("Save", action: save)
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(!draft.isValid)
+                    .accessibilityIdentifier("editor-save")
+            }
+            .controlSize(.large)
+            .padding(.horizontal, 24)
+            .frame(minHeight: 56)
+        }
+        .background(Color(nsColor: .windowBackgroundColor))
     }
 
     private var errorIsPresented: Binding<Bool> {

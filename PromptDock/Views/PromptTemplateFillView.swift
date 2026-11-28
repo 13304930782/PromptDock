@@ -20,6 +20,9 @@ enum PromptTemplateFillPresentation {
 }
 
 struct PromptTemplateFillView: View {
+    @Environment(\.locale) private var locale
+    @Environment(\.colorSchemeContrast) private var contrast
+
     let request: PromptTemplateCopyRequest
     let presentation: PromptTemplateFillPresentation
     let usesChinese: Bool
@@ -32,7 +35,9 @@ struct PromptTemplateFillView: View {
     @State private var values: [String: String]
     @State private var repeatableItems: [String: [RepeatableItem]]
     @State private var pendingFocus: TemplateFieldFocus?
+    @State private var focusRevealRevision = 0
     @State private var hasAttemptedCopy = false
+    @State private var sheetCopyState = SheetCopyState.idle
     @FocusState private var focusedField: TemplateFieldFocus?
     @FocusState private var isCopyFocused: Bool
 
@@ -89,8 +94,35 @@ struct PromptTemplateFillView: View {
         )
     }
 
+    private var previewPrompt: String {
+        let filledValues = values.filter { hasVisibleValue($0.value) }
+        let filledLists = repeatableValues.mapValues { $0.filter(hasVisibleValue) }
+            .filter { !$0.value.isEmpty }
+        return request.template.render(
+            values: filledValues,
+            repeatableValues: filledLists,
+            listSeparator: usesChinese ? "、" : ", "
+        )
+    }
+
+    private func hasVisibleValue(_ value: String) -> Bool {
+        !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     private var isComplete: Bool {
         missingFields.isEmpty
+    }
+
+    private var isShowingCopyConfirmation: Bool {
+        didCopy || sheetCopyState == .copied
+    }
+
+    private var activeCopyError: LocalizedStringKey? {
+        sheetCopyState == .failed ? "Couldn’t copy to the clipboard. Try again." : copyError
+    }
+
+    private var usesSystemSurface: Bool {
+        presentation == .sheet || usesNativePopoverSurface
     }
 
     var body: some View {
@@ -115,131 +147,136 @@ struct PromptTemplateFillView: View {
             focusedField = pendingFocus
             self.pendingFocus = nil
         }
+        .task(id: sheetCopyState) { @MainActor in
+            guard sheetCopyState == .copied else { return }
+            do {
+                try await Task.sleep(for: .milliseconds(850))
+                guard !Task.isCancelled, sheetCopyState == .copied else { return }
+                onCancel()
+            } catch {
+                // Removing this sheet cancels its confirmation task.
+            }
+        }
     }
 
     private var sheetContent: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                Label {
-                    Text(usesChinese ? "填写变量" : "Fill Variables")
-                } icon: {
-                    Image(systemName: "curlybraces")
-                }
-                .font(.title2.weight(.semibold))
-
-                Text(
-                    usesChinese
-                        ? "完成“\(request.promptTitle)”中的变量，然后复制最终提示词。"
-                        : "Complete the variables in “\(request.promptTitle)”, then copy the finished prompt."
-                )
-                .foregroundStyle(.secondary)
-            }
-
-            variableFields
-
-            preview(minHeight: 90, maxHeight: 180)
-
-            validationMessage
-
-            Divider()
-
-            HStack(spacing: 12) {
-                Spacer()
-                Button(usesChinese ? "取消" : "Cancel", action: onCancel)
-
-                Button {
-                    submit()
-                } label: {
-                    Label {
-                        Text(usesChinese ? "复制提示词" : "Copy Prompt")
-                    } icon: {
-                        Image(systemName: "doc.on.doc")
+        VStack(spacing: 16) {
+            fillHeader
+            GeometryReader { viewport in
+                if viewport.size.width >= 640 {
+                    HStack(alignment: .top, spacing: 20) {
+                        fieldsPanel(scrolls: true)
+                        previewPanel(scrolls: true)
                     }
+                } else {
+                    stackedPanels
                 }
-                .buttonStyle(.borderedProminent)
-                .focused($isCopyFocused)
             }
+            fillFooter
         }
-        .padding(24)
-        .frame(width: 600)
-        .frame(minHeight: 440)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 16)
+        // The library window is at least 820 points wide. Give its sheet an
+        // explicit size; AppKit otherwise measures the scroll views at minimum size.
+        .frame(width: 720, height: 500)
         .background(Color(nsColor: .windowBackgroundColor))
     }
 
     private var compactContent: some View {
         VStack(spacing: 8) {
-            compactHeader
-
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
-                        fieldStack
-                        preview(minHeight: 78, maxHeight: nil)
-                    }
-                    .padding(12)
-                    .disabled(didCopy)
-                }
-                .background(Color(nsColor: .controlBackgroundColor), in: .rect(cornerRadius: 14))
-                .clipShape(.rect(cornerRadius: 14))
-                .onChange(of: focusedField) { _, field in
-                    if let field { proxy.scrollTo(field) }
-                }
-            }
-
-            compactFooter
+            fillHeader
+            stackedPanels
+            fillFooter
         }
         .accessibilityIdentifier("quick-fill")
     }
 
-    private var compactHeader: some View {
-        HStack(spacing: 10) {
-            Button(action: onCancel) {
-                Label("Back", systemImage: "chevron.left")
-                    .frame(minHeight: 32)
+    private var stackedPanels: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 8) {
+                    fieldsPanel(scrolls: false)
+                    previewPanel(scrolls: false)
+                }
             }
-            .help("Back to Quick Search")
-            .accessibilityLabel("Back to Quick Search")
-            .accessibilityIdentifier("quick-fill-back")
-            .disabled(didCopy)
+            .onChange(of: focusedField) { _, field in
+                if let field { proxy.scrollTo(field) }
+            }
+            .onChange(of: focusRevealRevision) {
+                if let focusedField { proxy.scrollTo(focusedField) }
+            }
+        }
+    }
 
-            VStack(alignment: .leading, spacing: 2) {
+    private var fillHeader: some View {
+        HStack(spacing: 12) {
+            if presentation == .compact {
+                Button(action: onCancel) {
+                    Image(systemName: "chevron.left")
+                        .frame(minWidth: 32, minHeight: 32)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.borderless)
+                .help("Back to Quick Search")
+                .accessibilityLabel("Back to Quick Search")
+                .accessibilityIdentifier("quick-fill-back")
+                .disabled(isShowingCopyConfirmation)
+            } else {
+                Image(systemName: "curlybraces")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(.tint)
+                    .frame(width: 36, height: 36)
+                    .accessibilityHidden(true)
+            }
+
+            VStack(alignment: .leading, spacing: 3) {
                 Text("Fill Variables")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(presentation == .sheet ? .title2.weight(.semibold) : .headline)
+                    .accessibilityAddTraits(.isHeader)
                 Text(request.promptTitle)
-                    .font(.caption)
+                    .font(.callout)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
+                    .truncationMode(.tail)
+                    .help(Text(request.promptTitle))
             }
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .modifier(QuickSearchChrome(usesNativePopoverSurface: usesNativePopoverSurface))
+        .modifier(QuickSearchChrome(usesNativePopoverSurface: usesSystemSurface))
     }
 
-    private var compactFooter: some View {
-        VStack(alignment: .leading, spacing: 4) {
+    private var fillFooter: some View {
+        VStack(alignment: .leading, spacing: 6) {
             if hasAttemptedCopy, !isComplete {
                 validationMessage
-            } else if let copyError {
-                Label(copyError, systemImage: "exclamationmark.circle")
+            } else if let activeCopyError {
+                Label(activeCopyError, systemImage: "exclamationmark.circle")
                     .foregroundStyle(.red)
-                    .font(.caption)
+                    .font(.callout)
                     .accessibilityIdentifier("quick-copy-error")
             }
-            HStack(spacing: 8) {
-                if didCopy {
+            HStack(spacing: 10) {
+                if isShowingCopyConfirmation {
                     Spacer(minLength: 0)
                     QuickSearchCopyConfirmation()
                 } else {
-                    Text("Tab to Move · ↩ Copy · Esc Back")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
+                    if presentation == .compact {
+                        Text("Tab to Move · ↩ Copy · Esc Back")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                    }
                     Spacer(minLength: 4)
+                    if presentation == .sheet {
+                        Button("Cancel", action: onCancel)
+                            .controlSize(.large)
+                    }
                     Button(action: submit) {
                         Label("Copy Prompt", systemImage: "doc.on.doc")
-                            .frame(minHeight: 24)
                     }
+                    .controlSize(.large)
                     .buttonStyle(.borderedProminent)
                     .focused($isCopyFocused)
                     .accessibilityIdentifier("quick-fill-copy")
@@ -247,18 +284,53 @@ struct PromptTemplateFillView: View {
             }
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .frame(minHeight: 44)
-        .modifier(QuickSearchChrome(usesNativePopoverSurface: usesNativePopoverSurface))
+        .padding(.vertical, 8)
+        .frame(minHeight: 56)
+        .modifier(QuickSearchChrome(usesNativePopoverSurface: usesSystemSurface))
     }
 
-    private var variableFields: some View {
-        ScrollViewReader { proxy in
-            ScrollView { fieldStack }
-                .frame(minHeight: 80, maxHeight: 210)
-                .onChange(of: focusedField) { _, field in
-                    if let field { proxy.scrollTo(field) }
+    private func fieldsPanel(scrolls: Bool) -> some View {
+        fillPanel("Variables", systemImage: "curlybraces") {
+            if scrolls {
+                ScrollViewReader { proxy in
+                    ScrollView { fieldStack }
+                        .onChange(of: focusedField) { _, field in
+                            if let field { proxy.scrollTo(field) }
+                        }
+                        .onChange(of: focusRevealRevision) {
+                            if let focusedField { proxy.scrollTo(focusedField) }
+                        }
                 }
+            } else {
+                fieldStack
+            }
+        }
+        .disabled(isShowingCopyConfirmation)
+    }
+
+    private func fillPanel<Content: View>(
+        _ title: LocalizedStringKey,
+        systemImage: String,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Label(title, systemImage: systemImage)
+                .font(.callout.weight(.semibold))
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 9)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(nsColor: .windowBackgroundColor))
+            Divider()
+            content()
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+        .background(Color(nsColor: .textBackgroundColor))
+        .clipShape(.rect(cornerRadius: 12))
+        .overlay {
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(Color(nsColor: .separatorColor), lineWidth: contrast == .increased ? 1.5 : 1)
+                .allowsHitTesting(false)
         }
     }
 
@@ -273,7 +345,7 @@ struct PromptTemplateFillView: View {
                 }
             }
         }
-        .padding(.vertical, 2)
+        .padding(12)
     }
 
     private func valueField(_ field: PromptTemplateVariable) -> some View {
@@ -283,15 +355,13 @@ struct PromptTemplateFillView: View {
                 .font(.caption.weight(.medium))
                 .foregroundStyle(.secondary)
 
-            TextField(
-                presentation == .compact ? LocalizedStringKey("Enter a value") : LocalizedStringKey(usesChinese ? "输入\(field.name)" : "Enter \(field.name)"),
-                text: binding(for: field.name)
-            )
-            .textFieldStyle(.roundedBorder)
-            .focused($focusedField, equals: target)
-            .accessibilityLabel(field.name)
-            .accessibilityIdentifier("quick-fill-field-\(field.id)")
-            .id(target)
+            TextField("Enter a value", text: binding(for: field.name))
+                .textFieldStyle(.roundedBorder)
+                .controlSize(.large)
+                .focused($focusedField, equals: target)
+                .accessibilityLabel(field.name)
+                .accessibilityIdentifier("quick-fill-field-\(field.id)")
+                .id(target)
         }
     }
 
@@ -302,28 +372,21 @@ struct PromptTemplateFillView: View {
                 Text(field.name)
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
-                if presentation == .compact {
-                    Text("Repeatable").font(.caption2).foregroundStyle(.secondary)
-                } else {
-                    Text(usesChinese ? "可重复" : "Repeatable").font(.caption2).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Text("\(items.count)/\(PromptTemplate.maximumRepeatableValueCount)")
-                    .font(.caption2.monospacedDigit())
-                    .foregroundStyle(.secondary)
-                if presentation == .sheet { addButton(for: field, count: items.count) }
+                Text("Repeatable").font(.caption2).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
             }
 
             ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                 let target = TemplateFieldFocus(variableID: field.id, itemID: item.id)
                 HStack(spacing: 6) {
                     TextField(
-                        itemLabel(at: index),
+                        "Item \(index + 1)",
                         text: repeatableBinding(for: field.name, itemID: item.id)
                     )
                     .textFieldStyle(.roundedBorder)
+                    .controlSize(.large)
                     .focused($focusedField, equals: target)
-                    .accessibilityLabel(itemAccessibilityLabel(for: field, at: index))
+                    .accessibilityLabel("\(field.name), item \(index + 1)")
                     .accessibilityIdentifier("quick-fill-field-\(field.id)-\(index + 1)")
 
                     if items.count > 1 {
@@ -331,80 +394,50 @@ struct PromptTemplateFillView: View {
                             removeRepeatableValue(for: field, itemID: item.id)
                         } label: {
                             Image(systemName: "minus.circle")
-                                .frame(minWidth: presentation == .compact ? 32 : nil, minHeight: presentation == .compact ? 32 : nil)
+                                .frame(minWidth: 32, minHeight: 32)
+                                .contentShape(.rect)
                         }
                         .buttonStyle(.borderless)
-                        .help(presentation == .compact ? LocalizedStringKey("Remove Item \(index + 1)") : LocalizedStringKey(usesChinese ? "移除这一项" : "Remove Item"))
-                        .accessibilityLabel(removeAccessibilityLabel(for: field, at: index))
+                        .help("Remove item \(index + 1) from “\(field.name)”")
+                        .accessibilityLabel("Remove item \(index + 1) from “\(field.name)”")
                         .accessibilityIdentifier("quick-fill-remove-\(field.id)-\(index + 1)")
                     }
                 }
                 .id(target)
             }
 
-            if presentation == .compact { addButton(for: field, count: items.count) }
+            addButton(for: field, count: items.count)
         }
-    }
-
-    private func itemLabel(at index: Int) -> LocalizedStringKey {
-        if presentation == .compact { return "Item \(index + 1)" }
-        return LocalizedStringKey(usesChinese ? "第 \(index + 1) 项" : "Item \(index + 1)")
-    }
-
-    private func itemAccessibilityLabel(for field: PromptTemplateVariable, at index: Int) -> LocalizedStringKey {
-        if presentation == .compact { return "\(field.name), item \(index + 1)" }
-        return LocalizedStringKey(usesChinese ? "\(field.name)，第 \(index + 1) 项" : "\(field.name), item \(index + 1)")
-    }
-
-    private func removeAccessibilityLabel(for field: PromptTemplateVariable, at index: Int) -> LocalizedStringKey {
-        if presentation == .compact { return "Remove Item \(index + 1)" }
-        return LocalizedStringKey(usesChinese ? "移除\(field.name)的第 \(index + 1) 项" : "Remove item \(index + 1) from \(field.name)")
     }
 
     private func addButton(for field: PromptTemplateVariable, count: Int) -> some View {
         Button {
             addRepeatableValue(for: field)
         } label: {
-            if presentation == .compact {
-                Label("Add Item", systemImage: "plus")
-                    .frame(minHeight: 32)
-            } else {
-                Image(systemName: "plus.circle.fill")
-            }
+            Label("Add Item", systemImage: "plus")
+                .frame(minHeight: 32)
         }
         .buttonStyle(.borderless)
         .disabled(count >= PromptTemplate.maximumRepeatableValueCount)
-        .help(presentation == .compact ? LocalizedStringKey("Add Item") : LocalizedStringKey(usesChinese ? "添加一项" : "Add Item"))
-        .accessibilityLabel(presentation == .compact ? LocalizedStringKey("Add Item") : LocalizedStringKey(usesChinese ? "为\(field.name)添加一项" : "Add an item to \(field.name)"))
+        .help("Add an item to “\(field.name)”")
+        .accessibilityLabel("Add an item to “\(field.name)”")
         .accessibilityIdentifier("quick-fill-add-\(field.id)")
     }
 
-    private func preview(minHeight: CGFloat, maxHeight: CGFloat?) -> some View {
-        GroupBox {
-            Group {
-                if let maxHeight {
-                    ScrollView { previewText }
-                        .frame(minHeight: minHeight, maxHeight: maxHeight)
-                } else {
-                    previewText
-                        .frame(minHeight: minHeight, alignment: .topLeading)
-                }
-            }
-            .background(Color(nsColor: .textBackgroundColor), in: .rect(cornerRadius: 10))
-        } label: {
-            Label {
-                if presentation == .compact { Text("Live Preview") }
-                else { Text(usesChinese ? "实时预览" : "Live Preview") }
-            } icon: {
-                Image(systemName: "doc.text")
+    private func previewPanel(scrolls: Bool) -> some View {
+        fillPanel("Live Preview", systemImage: "doc.text") {
+            if scrolls {
+                ScrollView { previewText }
+            } else {
+                previewText.frame(minHeight: 92, alignment: .topLeading)
             }
         }
         .accessibilityIdentifier("quick-fill-preview")
     }
 
     private var previewText: some View {
-        Text(renderedPrompt)
-            .font(.system(size: 13))
+        Text(verbatim: previewPrompt)
+            .font(.system(size: 14))
             .textSelection(.enabled)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
@@ -421,17 +454,14 @@ struct PromptTemplateFillView: View {
     }
 
     private func validationLabel(for field: PromptTemplateVariable) -> LocalizedStringKey {
-        if presentation == .compact {
-            if field.isRepeatable {
-                let values = repeatableValues[field.name, default: []]
-                if values.allSatisfy({ $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) {
-                    return "Enter at least one item for “\(field.name)”."
-                }
-                return "Fill or remove each item for “\(field.name)”."
+        if field.isRepeatable {
+            let values = repeatableValues[field.name, default: []]
+            if values.allSatisfy({ $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) {
+                return "Enter at least one item for “\(field.name)”."
             }
-            return "Enter a value for “\(field.name)”."
+            return "Fill or remove each item for “\(field.name)”."
         }
-        return LocalizedStringKey(usesChinese ? "请填写“\(field.name)”。" : "Enter a value for “\(field.name)”.")
+        return "Enter a value for “\(field.name)”."
     }
 
     private func binding(for variable: String) -> Binding<String> {
@@ -488,10 +518,10 @@ struct PromptTemplateFillView: View {
         guard let key = PromptNavigationKey(event) else { return false }
         switch key {
         case .escape:
-            if !event.isARepeat { onCancel() }
+            if !event.isARepeat, !isShowingCopyConfirmation { onCancel() }
             return true
         case .enter:
-            guard !event.isARepeat, !didCopy else { return true }
+            guard !event.isARepeat, !isShowingCopyConfirmation else { return true }
             if isCopyFocused || focusedField != nil || (event.window?.firstResponder as? NSTextView)?.isFieldEditor == true {
                 submit()
                 return true
@@ -504,15 +534,35 @@ struct PromptTemplateFillView: View {
     }
 
     private func submit() {
-        guard !didCopy else { return }
+        guard !isShowingCopyConfirmation,
+              !PromptKeyboardMonitor.hasMarkedText(in: NSApp.keyWindow) else { return }
         guard isComplete else {
             hasAttemptedCopy = true
-            focusedField = firstMissingFocusTarget
+            if focusedField == firstMissingFocusTarget {
+                // Re-reveal the same field if the user scrolled it out of view.
+                focusRevealRevision += 1
+            } else {
+                focusedField = firstMissingFocusTarget
+            }
             return
         }
         hasAttemptedCopy = false
-        _ = onCopy(renderedPrompt)
+        let copied = onCopy(renderedPrompt)
+        if presentation == .sheet {
+            sheetCopyState = copied ? .copied : .failed
+            if copied {
+                AccessibilityNotification.Announcement(
+                    String(localized: "Copied to clipboard", locale: locale)
+                ).post()
+            }
+        }
     }
+}
+
+private enum SheetCopyState {
+    case idle
+    case failed
+    case copied
 }
 
 private struct RepeatableItem {

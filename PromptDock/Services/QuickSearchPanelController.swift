@@ -237,6 +237,13 @@ final class QuickSearchPanelController: NSObject, NSWindowDelegate {
 struct PromptKeyboardMonitor: NSViewRepresentable {
     let handleKey: (NSEvent) -> Bool
 
+    @MainActor
+    static func hasMarkedText(in window: NSWindow?) -> Bool {
+        let responder = window?.firstResponder
+        return (responder as? NSTextInputClient)?.hasMarkedText() == true
+            || ((responder as? NSControl)?.currentEditor() as? NSTextInputClient)?.hasMarkedText() == true
+    }
+
     func makeNSView(context: Context) -> MonitorView { MonitorView() }
 
     func updateNSView(_ view: MonitorView, context: Context) {
@@ -260,11 +267,7 @@ struct PromptKeyboardMonitor: NSViewRepresentable {
             monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
                 guard let self, let window = self.window,
                       window.isKeyWindow, event.window === window else { return event }
-                let responder = window.firstResponder
-                if (responder as? NSTextInputClient)?.hasMarkedText() == true
-                    || ((responder as? NSControl)?.currentEditor() as? NSTextInputClient)?.hasMarkedText() == true {
-                    return event
-                }
+                if PromptKeyboardMonitor.hasMarkedText(in: window) { return event }
                 return self.handleKey?(event) == true ? nil : event
             }
         }

@@ -272,17 +272,15 @@ struct MainView: View {
                 presentation: .sheet,
                 usesChinese: selectedLanguage.usesChinese,
                 onCancel: {
+                    guard templateCopyRequest?.id == request.id else { return }
                     templateCopyRequest = nil
                 },
                 onCopy: { renderedPrompt in
-                    let copied = copyToClipboard(
+                    copyToClipboard(
                         renderedPrompt,
-                        promptID: request.promptID
+                        promptID: request.promptID,
+                        showsLibraryFeedback: false
                     )
-                    if copied {
-                        templateCopyRequest = nil
-                    }
-                    return copied
                 }
             )
         }
@@ -597,12 +595,18 @@ struct MainView: View {
     @discardableResult
     private func copyToClipboard(
         _ content: String,
-        promptID: UUID
+        promptID: UUID,
+        showsLibraryFeedback: Bool = true
     ) -> Bool {
         guard clipboardService.copy(content, promptID: promptID) else {
-            actionErrorMessage = "PromptDock could not write to the clipboard."
+            if showsLibraryFeedback {
+                actionErrorMessage = "PromptDock could not write to the clipboard."
+            }
             return false
         }
+
+        // The template sheet shows its own receipt before dismissing.
+        guard showsLibraryFeedback else { return true }
 
         let feedbackToken = UUID()
         copyFeedbackToken = feedbackToken
