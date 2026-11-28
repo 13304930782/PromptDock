@@ -82,7 +82,11 @@ struct AIProviderConfiguration: Equatable {
 }
 
 enum AIKeychainStore {
+    #if PROMPTDOCK_AD_HOC_TRIAL
+    private static let service = "com.promptdock.PromptDock.Trial.ai-api-key"
+    #else
     private static let service = "com.promptdock.PromptDock.ai-api-key"
+    #endif
 
     static func load(for provider: AIProviderKind) throws -> String? {
         let query: [String: Any] = [

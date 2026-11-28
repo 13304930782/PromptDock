@@ -116,6 +116,8 @@ PromptDock is built with SwiftUI, SwiftData, AppKit, WidgetKit, and the system K
 
 The App Group is generated from `$(DEVELOPMENT_TEAM).PromptDock`, so no Swift source changes are required.
 
+For a fresh Mac trial without an Apple developer account, run `bash scripts/build-macos-trial.sh` on a Mac with Xcode. The resulting `build/trial/PromptDock-Trial.zip` contains a sandboxed, ad-hoc-signed app for Apple silicon and Intel. It starts with a separate library, does not read or migrate the regular app's data, and does not include the widget. This package is for local testing, not public distribution.
+
 Run the tests:
 
 ```bash
@@ -244,6 +246,8 @@ PromptDock 使用 SwiftUI、SwiftData、AppKit、WidgetKit 和系统 Keychain �
 4. 选择 `PromptDock` Scheme 和 `My Mac`，按 `⌘R`。
 
 App Group 会根据 `$(DEVELOPMENT_TEAM).PromptDock` 自动生成，无需修改 Swift 源码。
+
+如果只想在 Mac 上从空库试用，不需要苹果开发者账号：在装有 Xcode 的 Mac 上运行 `bash scripts/build-macos-trial.sh`。生成的 `build/trial/PromptDock-Trial.zip` 包含临时签名的沙盒应用，支持 Apple 芯片和 Intel。试用版用独立资料库，不读取或迁移正式版数据，也不包含桌面小组件，仅供本地测试。
 
 运行测试：
 

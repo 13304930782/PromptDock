@@ -1438,6 +1438,39 @@ final class PromptDockTests: XCTestCase {
         )
     }
 
+    func testRegularBuildUsesApplicationGroupStorage() {
+        guard case .applicationGroup = DataService.LibraryLocation.current else {
+            return XCTFail("The regular build must use its application group")
+        }
+    }
+
+    @MainActor
+    func testPrivateTrialCreatesAndReopensLibraryAtItsOwnPath() throws {
+        let applicationSupport = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: applicationSupport) }
+        let location = DataService.LibraryLocation.privateTrial(applicationSupport: applicationSupport)
+        let directory = applicationSupport.appendingPathComponent("PromptDock Trial", isDirectory: true)
+        let store = directory.appendingPathComponent("default.store")
+        XCTAssertEqual(DataService.dataDirectoryURLIfAvailable(for: location), directory)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: store.path))
+
+        let promptID = UUID()
+        do {
+            let container = try DataService.makeModelContainer(libraryLocation: location)
+            let context = ModelContext(container)
+            XCTAssertEqual(try context.fetchCount(FetchDescriptor<Prompt>()), 0)
+            context.insert(Prompt(id: promptID, title: "Trial Prompt", category: "Coding", content: "Persist me."))
+            try context.save()
+        }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: store.path))
+
+        let reopened = try DataService.makeModelContainer(libraryLocation: location)
+        let prompts = try ModelContext(reopened).fetch(FetchDescriptor<Prompt>())
+        XCTAssertEqual(prompts.map(\.id), [promptID])
+        XCTAssertEqual(prompts.first?.content, "Persist me.")
+    }
+
     @MainActor
     func testVersionedContainerOpensExistingVersionOneStore() throws {
         let directory = FileManager.default.temporaryDirectory

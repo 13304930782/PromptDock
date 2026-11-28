@@ -8,6 +8,7 @@ enum WidgetSnapshotService {
     )
 
     static func refresh(from prompts: [Prompt]) {
+        #if !PROMPTDOCK_AD_HOC_TRIAL
         let snapshots = prompts
             .sorted { first, second in
                 if first.isFavorite != second.isFavorite {
@@ -37,5 +38,6 @@ enum WidgetSnapshotService {
                 "Unable to save widget snapshots: \(error.localizedDescription, privacy: .public)"
             )
         }
+        #endif
     }
 }

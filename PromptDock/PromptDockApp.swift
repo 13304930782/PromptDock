@@ -57,8 +57,16 @@ struct PromptDockApp: App {
         AppLanguage(rawValue: languageRawValue) ?? .system
     }
 
+    private var mainWindowTitle: LocalizedStringKey {
+        #if PROMPTDOCK_AD_HOC_TRIAL
+        return "PromptDock Trial"
+        #else
+        return "PromptDock"
+        #endif
+    }
+
     var body: some Scene {
-        WindowGroup("PromptDock", id: "main") {
+        WindowGroup(mainWindowTitle, id: "main") {
             BootstrapMainView(bootstrap: bootstrap)
                 .environment(\.locale, selectedLanguage.locale)
         }

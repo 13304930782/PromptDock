@@ -40,9 +40,23 @@ enum PromptDockMigrationPlan: SchemaMigrationPlan {
 }
 
 enum DataService {
+    enum LibraryLocation {
+        case applicationGroup
+        case privateTrial(applicationSupport: URL)
+
+        static var current: Self {
+            #if PROMPTDOCK_AD_HOC_TRIAL
+            return .privateTrial(applicationSupport: .applicationSupportDirectory)
+            #else
+            return .applicationGroup
+            #endif
+        }
+    }
+
     static func makeModelContainer(
         isStoredInMemoryOnly: Bool = false,
-        storeURL: URL? = nil
+        storeURL: URL? = nil,
+        libraryLocation: LibraryLocation = .current
     ) throws -> ModelContainer {
         let schema = Schema(versionedSchema: PromptDockSchemaV2.self)
         let configuration: ModelConfiguration
@@ -58,12 +72,22 @@ enum DataService {
                 isStoredInMemoryOnly: true
             )
         } else {
-            let storeURL = try persistentStoreURL()
-            configuration = ModelConfiguration(
-                "PromptDock",
-                schema: schema,
-                url: storeURL
-            )
+            let storeURL = try persistentStoreURL(for: libraryLocation)
+            switch libraryLocation {
+            case .applicationGroup:
+                configuration = ModelConfiguration(
+                    "PromptDock",
+                    schema: schema,
+                    url: storeURL
+                )
+            case .privateTrial:
+                configuration = ModelConfiguration(
+                    "PromptDockTrial",
+                    schema: schema,
+                    url: storeURL,
+                    cloudKitDatabase: .none
+                )
+            }
         }
 
         return try ModelContainer(
@@ -73,7 +97,14 @@ enum DataService {
         )
     }
 
-    static func dataDirectoryURLIfAvailable() -> URL? {
+    static func dataDirectoryURLIfAvailable(
+        for libraryLocation: LibraryLocation = .current
+    ) -> URL? {
+        if case .privateTrial(let applicationSupport) = libraryLocation {
+            return applicationSupport
+                .appendingPathComponent("PromptDock Trial", isDirectory: true)
+        }
+
         guard let containerURL = FileManager.default.containerURL(
             forSecurityApplicationGroupIdentifier:
                 WidgetSharedStore.appGroupIdentifier
@@ -85,8 +116,10 @@ enum DataService {
             .appendingPathComponent("Application Support", isDirectory: true)
     }
 
-    private static func persistentStoreURL() throws -> URL {
-        guard let applicationSupportURL = dataDirectoryURLIfAvailable() else {
+    private static func persistentStoreURL(
+        for libraryLocation: LibraryLocation
+    ) throws -> URL {
+        guard let applicationSupportURL = dataDirectoryURLIfAvailable(for: libraryLocation) else {
             throw CocoaError(
                 .fileNoSuchFile,
                 userInfo: [
