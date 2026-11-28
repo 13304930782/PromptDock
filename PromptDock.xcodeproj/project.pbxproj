@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		FABC00000000000000000001 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = FABC00000000000000000002 /* AppIcon.icon */; };
 		A10000000000000000000001 /* PromptDockApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* PromptDockApp.swift */; };
 		A10000000000000000000002 /* Prompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* Prompt.swift */; };
 		A10000000000000000000003 /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* SidebarView.swift */; };
@@ -88,6 +89,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		FABC00000000000000000002 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		A20000000000000000000001 /* PromptDockApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptDockApp.swift; sourceTree = "<group>"; };
 		A20000000000000000000002 /* Prompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Prompt.swift; sourceTree = "<group>"; };
 		A20000000000000000000003 /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
@@ -257,6 +259,7 @@
 			isa = PBXGroup;
 			children = (
 				A2000000000000000000000A /* Assets.xcassets */,
+				FABC00000000000000000002 /* AppIcon.icon */,
 				B20000000000000000000006 /* Localizable.xcstrings */,
 				A2000000000000000000000B /* PrivacyInfo.xcprivacy */,
 			);
@@ -425,6 +428,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1000000000000000000000A /* Assets.xcassets in Resources */,
+				FABC00000000000000000001 /* AppIcon.icon in Resources */,
 				B10000000000000000000006 /* Localizable.xcstrings in Resources */,
 				A1000000000000000000000B /* PrivacyInfo.xcprivacy in Resources */,
 			);
@@ -646,6 +650,8 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				EXCLUDED_SOURCE_FILE_NAMES = "$(inherited) $(PROMPTDOCK_EXCLUDED_ICON_$(XCODE_VERSION_MAJOR)) $(PROMPTDOCK_EXTRA_EXCLUDED_SOURCE_FILE_NAMES)";
+				PROMPTDOCK_EXCLUDED_ICON_1600 = AppIcon.icon;
 				CODE_SIGN_ENTITLEMENTS = PromptDock/PromptDock.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
@@ -678,6 +684,8 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				EXCLUDED_SOURCE_FILE_NAMES = "$(inherited) $(PROMPTDOCK_EXCLUDED_ICON_$(XCODE_VERSION_MAJOR)) $(PROMPTDOCK_EXTRA_EXCLUDED_SOURCE_FILE_NAMES)";
+				PROMPTDOCK_EXCLUDED_ICON_1600 = AppIcon.icon;
 				CODE_SIGN_ENTITLEMENTS = PromptDock/PromptDockRelease.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;

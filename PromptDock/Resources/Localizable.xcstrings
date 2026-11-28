@@ -21,6 +21,12 @@
             "state" : "new",
             "value" : "%1$@, item %2$lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，第 %lld 项"
+          }
         }
       }
     },
@@ -41,7 +47,14 @@
 
     },
     "%lld variables" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个变量"
+          }
+        }
+      }
     },
     "%lld variables detected, including %lld repeatable." : {
       "localizations" : {
@@ -62,6 +75,206 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "Back" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回"
+          }
+        }
+      }
+    },
+    "Back to Quick Search" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回快捷搜索"
+          }
+        }
+      }
+    },
+    "Copied to clipboard" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已复制到剪贴板"
+          }
+        }
+      }
+    },
+    "Couldn’t copy to the clipboard. Try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能复制到剪贴板。请重试。"
+          }
+        }
+      }
+    },
+    "Create a prompt in your library to get started." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先在资料库中新建一条提示词。"
+          }
+        }
+      }
+    },
+    "Enter a value" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入内容"
+          }
+        }
+      }
+    },
+    "Enter at least one item for “%@”." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请为“%@”至少填写一项。"
+          }
+        }
+      }
+    },
+    "Esc Close" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esc 关闭"
+          }
+        }
+      }
+    },
+    "Fill or remove each item for “%@”." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请填写或移除“%@”中留空的项。"
+          }
+        }
+      }
+    },
+    "No Matching Prompts" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有匹配的提示词"
+          }
+        }
+      }
+    },
+    "Quick Search" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快捷搜索"
+          }
+        }
+      }
+    },
+    "Recently Copied" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近复制"
+          }
+        }
+      }
+    },
+    "Remove Item %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除第 %lld 项"
+          }
+        }
+      }
+    },
+    "Tab to Move · ↩ Copy · Esc Back" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab 切换 · ↩ 复制 · Esc 返回"
+          }
+        }
+      }
+    },
+    "Try a title, category, or a word from the prompt." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "试试提示词的标题、分类或正文里的词。"
+          }
+        }
+      }
+    },
+    "Type to search your prompts." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入关键词查找提示词。"
+          }
+        }
+      }
+    },
+    "Use the arrow keys to select, Return to copy, or Escape to close." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用方向键选择，按回车键复制，或按 Esc 关闭。"
+          }
+        }
+      }
+    },
+    "Use the arrow keys to select, Return to fill variables, or Escape to close." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用方向键选择，按回车键填写变量，或按 Esc 关闭。"
+          }
+        }
+      }
+    },
+    "↑↓ Select · ↩ Copy · Esc Close" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↑↓ 选择 · ↩ 复制 · Esc 关闭"
+          }
+        }
+      }
+    },
+    "↑↓ Select · ↩ Fill · Esc Close" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↑↓ 选择 · ↩ 填写 · Esc 关闭"
           }
         }
       }
@@ -133,7 +346,14 @@
       }
     },
     "Add Item" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加一项"
+          }
+        }
+      }
     },
     "Add or Remove from Favorites (Shift-Command-F)" : {
       "localizations" : {
@@ -761,7 +981,14 @@
 
     },
     "Enter a value for “%@”." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请填写“%@”。"
+          }
+        }
+      }
     },
     "Example: Review these files: {{filename[]}}" : {
 
@@ -801,7 +1028,14 @@
 
     },
     "Fill Variables" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "填写变量"
+          }
+        }
+      }
     },
     "Follow System" : {
       "localizations" : {
@@ -942,7 +1176,14 @@
       }
     },
     "Item %lld" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 项"
+          }
+        }
+      }
     },
     "Language" : {
       "localizations" : {
@@ -965,7 +1206,14 @@
       }
     },
     "Live Preview" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时预览"
+          }
+        }
+      }
     },
     "Local Backup" : {
       "localizations" : {
@@ -1467,7 +1715,14 @@
       }
     },
     "Repeatable" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可重复"
+          }
+        }
+      }
     },
     "Replace Current Data" : {
       "localizations" : {

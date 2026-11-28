@@ -5,21 +5,19 @@ import SwiftUI
 private final class QuickSearchPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
-
-    override func cancelOperation(_ sender: Any?) {
-        orderOut(sender)
-    }
 }
 
 @MainActor
-final class MenuBarController: NSObject {
+final class MenuBarController: NSObject, NSPopoverDelegate {
     private let modelContainer: ModelContainer
     private let popover = NSPopover()
     private var statusItem: NSStatusItem?
+    private var presentationID: UUID?
 
     init(modelContainer: ModelContainer) {
         self.modelContainer = modelContainer
         super.init()
+        popover.delegate = self
         popover.behavior = .transient
         popover.animates = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     }
@@ -28,6 +26,7 @@ final class MenuBarController: NSObject {
         if isVisible {
             installStatusItemIfNeeded()
         } else {
+            presentationID = nil
             popover.performClose(nil)
             if let statusItem {
                 NSStatusBar.system.removeStatusItem(statusItem)
@@ -49,6 +48,7 @@ final class MenuBarController: NSObject {
             )
             button.imagePosition = .imageOnly
             button.toolTip = "PromptDock"
+            button.setAccessibilityLabel(String(localized: "Quick Search", locale: AppPreferences.selectedLanguage.locale))
             button.target = self
             button.action = #selector(togglePopover(_:))
         }
@@ -63,29 +63,42 @@ final class MenuBarController: NSObject {
         }
 
         let language = AppPreferences.selectedLanguage
-        popover.contentSize = NSSize(width: 410, height: 88)
+        let presentationID = UUID()
+        self.presentationID = presentationID
+        let visibleFrame = sender.window?.screen?.visibleFrame
+        let width = min(410, (visibleFrame?.width ?? 442) - 32)
+        let maximumHeight = min(540, (visibleFrame?.height ?? 572) - 32)
+        sender.setAccessibilityLabel(String(localized: "Quick Search", locale: language.locale))
+        popover.contentSize = NSSize(width: width, height: 144)
         popover.contentViewController = NSHostingController(
             rootView: QuickSearchView(
                 onClose: { [weak self] in
-                    self?.popover.performClose(nil)
+                    guard let self, self.presentationID == presentationID, self.popover.isShown else { return }
+                    self.popover.performClose(nil)
                 },
                 usesNativePopoverSurface: true,
+                width: width,
+                maximumHeight: maximumHeight,
                 onPreferredHeightChange: { [weak self] height in
-                    self?.popover.contentSize = NSSize(
-                        width: 410,
-                        height: height
-                    )
+                    guard let self, self.presentationID == presentationID else { return }
+                    self.popover.contentSize = NSSize(width: width, height: height)
                 }
             )
             .modelContainer(modelContainer)
             .environment(\.locale, language.locale)
-            .id(UUID())
+            .id(presentationID)
         )
         popover.show(
             relativeTo: sender.bounds,
             of: sender,
             preferredEdge: .minY
         )
+    }
+
+    func popoverDidClose(_ notification: Notification) {
+        guard !popover.isShown else { return }
+        presentationID = nil
+        popover.contentViewController = nil
     }
 }
 
@@ -94,6 +107,7 @@ final class QuickSearchPanelController: NSObject, NSWindowDelegate {
     private let modelContainer: ModelContainer
     private var panel: NSPanel?
     private var eventMonitor: Any?
+    private var presentationID: UUID?
 
     init(modelContainer: ModelContainer) {
         self.modelContainer = modelContainer
@@ -108,48 +122,58 @@ final class QuickSearchPanelController: NSObject, NSWindowDelegate {
 
     func show() {
         let panel = makePanelIfNeeded()
+        let visibleFrame = screenAtPointer()?.visibleFrame
+        let width = min(520, (visibleFrame?.width ?? 552) - 32)
+        let maximumHeight = min(540, (visibleFrame?.height ?? 572) - 32)
+        let height: CGFloat = 144
         let language = AppPreferences.selectedLanguage
-        resize(panel, to: 88, animated: false)
+        let presentationID = UUID()
+        self.presentationID = presentationID
+        panel.title = String(localized: "Quick Search", locale: language.locale)
+        panel.setAccessibilityLabel(panel.title)
+
+        if let visibleFrame {
+            let top = visibleFrame.maxY - min(90, max(16, visibleFrame.height - maximumHeight - 16))
+            panel.setFrame(NSRect(x: visibleFrame.midX - width / 2, y: top - height, width: width, height: height), display: false)
+        } else {
+            panel.setContentSize(NSSize(width: width, height: height))
+            panel.center()
+        }
+
         panel.contentViewController = NSHostingController(
             rootView: QuickSearchView(
-                onClose: { [weak panel] in
-                    panel?.orderOut(nil)
-                },
+                onClose: { [weak self] in self?.dismiss(presentationID) },
+                width: width,
+                maximumHeight: maximumHeight,
                 onPreferredHeightChange: { [weak self, weak panel] height in
-                    guard let panel else { return }
-                    self?.resize(panel, to: height, animated: panel.isVisible)
+                    guard let self, let panel, self.presentationID == presentationID else { return }
+                    self.resize(panel, to: height)
                 }
             )
             .modelContainer(modelContainer)
             .environment(\.locale, language.locale)
-            .id(UUID())
+            .id(presentationID)
         )
 
-        position(panel)
         installDismissMonitorIfNeeded()
         NSApp.activate(ignoringOtherApps: true)
         panel.makeKeyAndOrderFront(nil)
     }
 
-    private func resize(
-        _ panel: NSPanel,
-        to requestedHeight: CGFloat,
-        animated: Bool
-    ) {
-        let height = min(max(requestedHeight, 88), 480)
+    private func resize(_ panel: NSPanel, to height: CGFloat) {
         guard abs(panel.frame.height - height) > 0.5 else { return }
-
-        let frame = NSRect(
-            x: panel.frame.minX,
-            y: panel.frame.maxY - height,
-            width: 410,
-            height: height
-        )
         panel.setFrame(
-            frame,
+            NSRect(x: panel.frame.minX, y: panel.frame.maxY - height, width: panel.frame.width, height: height),
             display: true,
-            animate: animated && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+            animate: false
         )
+    }
+
+    private func dismiss(_ presentationID: UUID) {
+        guard self.presentationID == presentationID else { return }
+        self.presentationID = nil
+        panel?.orderOut(nil)
+        panel?.contentViewController = nil
     }
 
     private func makePanelIfNeeded() -> NSPanel {
@@ -177,7 +201,7 @@ final class QuickSearchPanelController: NSObject, NSWindowDelegate {
     }
 
     func windowDidResignKey(_ notification: Notification) {
-        panel?.orderOut(nil)
+        if let presentationID { dismiss(presentationID) }
     }
 
     private func installDismissMonitorIfNeeded() {
@@ -195,28 +219,84 @@ final class QuickSearchPanelController: NSObject, NSWindowDelegate {
                   panel.isVisible
             else { return event }
 
-            if event.window !== panel {
-                panel.orderOut(nil)
+            if event.window !== panel, let presentationID = self.presentationID {
+                self.dismiss(presentationID)
             }
             return event
         }
     }
 
-    private func position(_ panel: NSPanel) {
+    private func screenAtPointer() -> NSScreen? {
         let mouseLocation = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first { screen in
-            screen.frame.contains(mouseLocation)
-        } ?? NSScreen.main
-        guard let visibleFrame = screen?.visibleFrame else {
-            panel.center()
-            return
+        return NSScreen.screens.first { $0.frame.contains(mouseLocation) } ?? NSScreen.main
+    }
+}
+
+// Preflight navigation before AppKit runs text commands. A composing field editor
+// must receive the original event, with no SwiftUI Return/Esc shortcuts competing.
+struct PromptKeyboardMonitor: NSViewRepresentable {
+    let handleKey: (NSEvent) -> Bool
+
+    func makeNSView(context: Context) -> MonitorView { MonitorView() }
+
+    func updateNSView(_ view: MonitorView, context: Context) {
+        view.handleKey = handleKey
+    }
+
+    static func dismantleNSView(_ view: MonitorView, coordinator: ()) {
+        view.stop()
+    }
+
+    final class MonitorView: NSView {
+        var handleKey: ((NSEvent) -> Bool)?
+        private var monitor: Any?
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            stop()
+            guard window != nil else { return }
+            monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+                guard let self, let window = self.window,
+                      window.isKeyWindow, event.window === window else { return event }
+                let responder = window.firstResponder
+                if (responder as? NSTextInputClient)?.hasMarkedText() == true
+                    || ((responder as? NSControl)?.currentEditor() as? NSTextInputClient)?.hasMarkedText() == true {
+                    return event
+                }
+                return self.handleKey?(event) == true ? nil : event
+            }
         }
 
-        let origin = NSPoint(
-            x: visibleFrame.midX - panel.frame.width / 2,
-            y: visibleFrame.maxY - panel.frame.height - 90
-        )
-        panel.setFrameOrigin(origin)
+        func stop() {
+            if let monitor {
+                NSEvent.removeMonitor(monitor)
+                self.monitor = nil
+            }
+        }
+    }
+}
+
+enum PromptNavigationKey {
+    case enter, escape, up, down, tab, backTab
+
+    init?(_ event: NSEvent) {
+        let modifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
+        if event.keyCode == 48, modifiers == .shift {
+            self = .backTab
+            return
+        }
+        guard modifiers.isEmpty else { return nil }
+
+        switch event.keyCode {
+        case 36, 76: self = .enter    // Return or numeric keypad Enter
+        case 53: self = .escape
+        case 126: self = .up
+        case 125: self = .down
+        case 48: self = .tab
+        default: return nil
+        }
     }
 }
 

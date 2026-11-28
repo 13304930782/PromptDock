@@ -1686,3 +1686,156 @@ private final class AIStubURLProtocol: URLProtocol {
         delivery = nil
     }
 }
+
+final class PromptCopyRecentsTests: XCTestCase {
+    @MainActor
+    func testRecordsOnlySuccessfulLibraryCopiesAndStoresOnlyIDs() throws {
+        try withIsolatedDefaults { defaults in
+            let recents = PromptCopyRecents(defaults: defaults)
+            var writtenValues: [String] = []
+            let clipboard = ClipboardService(recents: recents) { value in
+                writtenValues.append(value)
+                return value != "Failed clipboard write"
+            }
+            let successfulID = UUID()
+            let failedID = UUID()
+
+            XCTAssertFalse(clipboard.copy("Failed clipboard write", promptID: failedID))
+            XCTAssertTrue(clipboard.copy("Guide text with no library prompt"))
+            XCTAssertTrue(recents.recentIDs.isEmpty)
+            XCTAssertNil(defaults.object(forKey: PromptCopyRecents.storageKey))
+
+            XCTAssertTrue(clipboard.copy("Rendered prompt with private filled values", promptID: successfulID))
+            XCTAssertFalse(clipboard.copy("Failed clipboard write", promptID: failedID))
+            XCTAssertEqual(writtenValues, [
+                "Failed clipboard write",
+                "Guide text with no library prompt",
+                "Rendered prompt with private filled values",
+                "Failed clipboard write"
+            ])
+            XCTAssertEqual(recents.recentIDs, [successfulID])
+            XCTAssertEqual(defaults.stringArray(forKey: PromptCopyRecents.storageKey), [successfulID.uuidString])
+        }
+    }
+
+    @MainActor
+    func testRecentOrderPromotesDuplicatesAndEvictsOldestAtCapacity() throws {
+        try withIsolatedDefaults { defaults in
+            let recents = PromptCopyRecents(defaults: defaults, capacity: 3)
+            let mainClipboard = ClipboardService(recents: recents) { _ in true }
+            let quickClipboard = ClipboardService(recents: recents) { _ in true }
+            let first = UUID(), second = UUID(), third = UUID(), fourth = UUID()
+
+            mainClipboard.copy("First", promptID: first)
+            quickClipboard.copy("Second", promptID: second)
+            quickClipboard.copy("Third", promptID: third)
+            XCTAssertEqual(recents.recentIDs, [third, second, first])
+
+            mainClipboard.copy("First", promptID: first)
+            mainClipboard.copy("First again", promptID: first)
+            XCTAssertEqual(recents.recentIDs, [first, third, second])
+
+            quickClipboard.copy("Fourth", promptID: fourth)
+            XCTAssertEqual(recents.recentIDs, [fourth, first, third])
+            let reopened = PromptCopyRecents(defaults: defaults, capacity: 3)
+            XCTAssertEqual(reopened.recentIDs, [fourth, first, third])
+        }
+    }
+
+    @MainActor
+    func testLoadingSkipsMalformedAndDuplicateIDsBeforeApplyingCapacity() throws {
+        try withIsolatedDefaults { defaults in
+            let first = UUID(), second = UUID(), third = UUID()
+            defaults.set([
+                "invalid UUID", first.uuidString, first.uuidString.lowercased(),
+                second.uuidString, third.uuidString
+            ], forKey: PromptCopyRecents.storageKey)
+
+            let recents = PromptCopyRecents(defaults: defaults, capacity: 2)
+            XCTAssertEqual(recents.recentIDs, [first, second])
+        }
+    }
+
+    @MainActor
+    func testResolveSkipsStaleIDsAndReturnsBoundedDeduplicatedFavorites() throws {
+        try withIsolatedDefaults { defaults in
+            let recents = PromptCopyRecents(defaults: defaults)
+            let recent = Prompt(title: "Zebra", category: "Writing", content: "Body", isFavorite: true)
+            let otherRecent = Prompt(title: "Recent", category: "Writing", content: "Body")
+            let deletedID = UUID()
+            recents.record(otherRecent.id)
+            recents.record(recent.id)
+            recents.record(deletedID)
+
+            let smallerID = try XCTUnwrap(UUID(uuidString: "00000000-0000-0000-0000-000000000001"))
+            let largerID = try XCTUnwrap(UUID(uuidString: "00000000-0000-0000-0000-000000000002"))
+            let firstFavorite = Prompt(
+                id: smallerID, title: "Étape", category: "Writing", content: "Body",
+                createdDate: .distantPast, isFavorite: true
+            )
+            let tiedFavorite = Prompt(
+                id: largerID, title: "etape", category: "Writing", content: "Body",
+                createdDate: .distantPast, isFavorite: true
+            )
+            let laterTitleFavorite = Prompt(
+                title: "Zoology", category: "Writing", content: "Body",
+                createdDate: .distantPast, isFavorite: true
+            )
+            let newerFavorite = Prompt(
+                title: "Zen", category: "Writing", content: "Body",
+                createdDate: Date(timeIntervalSince1970: 0), isFavorite: true
+            )
+            let ordinary = Prompt(title: "Aardvark", category: "Writing", content: "Body")
+            let library = [
+                laterTitleFavorite, ordinary, tiedFavorite, otherRecent,
+                firstFavorite, recent, firstFavorite, recent, newerFavorite
+            ]
+            let locale = Locale(identifier: "fr_FR")
+
+            let suggestions = recents.resolve(in: library, locale: locale)
+            XCTAssertEqual(suggestions.recents.map(\.id), [recent.id, otherRecent.id])
+            XCTAssertEqual(
+                suggestions.favorites.map(\.id),
+                [newerFavorite.id, firstFavorite.id, tiedFavorite.id, laterTitleFavorite.id]
+            )
+            XCTAssertEqual(recents.recentIDs, [deletedID, recent.id, otherRecent.id])
+
+            let limited = recents.resolve(
+                in: Array(library.reversed()),
+                locale: locale,
+                recentLimit: 1,
+                favoriteLimit: 1
+            )
+            XCTAssertEqual(limited.recents.map(\.id), [recent.id])
+            XCTAssertEqual(limited.favorites.map(\.id), [newerFavorite.id])
+        }
+    }
+
+    @MainActor
+    func testResolveDefaultsToFourItemsInEachGroup() throws {
+        try withIsolatedDefaults { defaults in
+            let recents = PromptCopyRecents(defaults: defaults)
+            let copied = (1...5).map {
+                Prompt(title: "Copied \($0)", category: "Writing", content: "Body")
+            }
+            let favorites = (1...5).map {
+                Prompt(title: "Favorite \($0)", category: "Writing", content: "Body", isFavorite: true)
+            }
+            for prompt in copied {
+                recents.record(prompt.id)
+            }
+
+            let suggestions = recents.resolve(in: copied + favorites)
+            XCTAssertEqual(suggestions.recents.map(\.id), copied.suffix(4).reversed().map(\.id))
+            XCTAssertEqual(suggestions.favorites.count, 4)
+        }
+    }
+
+    @MainActor
+    private func withIsolatedDefaults(_ run: (UserDefaults) throws -> Void) throws {
+        let suite = "PromptDockTests.CopyRecents.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        try run(defaults)
+    }
+}

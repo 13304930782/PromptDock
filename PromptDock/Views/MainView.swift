@@ -204,7 +204,17 @@ struct MainView: View {
                 LanguageMenu(selection: $languageRawValue)
             }
 
-            ToolbarItem(placement: .primaryAction) {
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button {
+                    guard let selectedPrompt else { return }
+                    copy(selectedPrompt)
+                } label: {
+                    Label("Copy Prompt", systemImage: "doc.on.doc")
+                }
+                .help("Copy Prompt (Shift-Command-C)")
+                .accessibilityIdentifier("toolbar-copy-prompt")
+                .disabled(selectedPrompt == nil)
+
                 Button {
                     presentEditor(for: nil)
                 } label: {
@@ -589,7 +599,7 @@ struct MainView: View {
         _ content: String,
         promptID: UUID
     ) -> Bool {
-        guard clipboardService.copy(content) else {
+        guard clipboardService.copy(content, promptID: promptID) else {
             actionErrorMessage = "PromptDock could not write to the clipboard."
             return false
         }

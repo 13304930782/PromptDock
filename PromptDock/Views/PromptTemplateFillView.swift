@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct PromptTemplateCopyRequest: Identifiable {
@@ -22,24 +23,35 @@ struct PromptTemplateFillView: View {
     let request: PromptTemplateCopyRequest
     let presentation: PromptTemplateFillPresentation
     let usesChinese: Bool
+    let copyError: LocalizedStringKey?
+    let didCopy: Bool
+    let usesNativePopoverSurface: Bool
     let onCancel: () -> Void
     let onCopy: (String) -> Bool
 
     @State private var values: [String: String]
-    @State private var repeatableValues: [String: [String]]
+    @State private var repeatableItems: [String: [RepeatableItem]]
+    @State private var pendingFocus: TemplateFieldFocus?
     @State private var hasAttemptedCopy = false
     @FocusState private var focusedField: TemplateFieldFocus?
+    @FocusState private var isCopyFocused: Bool
 
     init(
         request: PromptTemplateCopyRequest,
         presentation: PromptTemplateFillPresentation,
         usesChinese: Bool,
+        copyError: LocalizedStringKey? = nil,
+        didCopy: Bool = false,
+        usesNativePopoverSurface: Bool = false,
         onCancel: @escaping () -> Void,
         onCopy: @escaping (String) -> Bool
     ) {
         self.request = request
         self.presentation = presentation
         self.usesChinese = usesChinese
+        self.copyError = copyError
+        self.didCopy = didCopy
+        self.usesNativePopoverSurface = usesNativePopoverSurface
         self.onCancel = onCancel
         self.onCopy = onCopy
         _values = State(
@@ -49,13 +61,17 @@ struct PromptTemplateFillView: View {
                 }
             )
         )
-        _repeatableValues = State(
+        _repeatableItems = State(
             initialValue: Dictionary(
                 uniqueKeysWithValues: request.template.fields.compactMap {
-                    $0.isRepeatable ? ($0.name, [""]) : nil
+                    $0.isRepeatable ? ($0.name, [RepeatableItem()]) : nil
                 }
             )
         )
+    }
+
+    private var repeatableValues: [String: [String]] {
+        repeatableItems.mapValues { $0.map(\.value) }
     }
 
     private var missingFields: [PromptTemplateVariable] {
@@ -86,12 +102,18 @@ struct PromptTemplateFillView: View {
                 compactContent
             }
         }
-        .onExitCommand(perform: onCancel)
-        .task {
+        .background(PromptKeyboardMonitor(handleKey: handleFillKey))
+        .task { @MainActor in
             await Task.yield()
-            focusedField = focusTarget(
-                for: request.template.fields.first
-            )
+            guard !Task.isCancelled, focusedField == nil else { return }
+            focusedField = request.template.fields.first.flatMap(focusTarget)
+        }
+        .task(id: pendingFocus) { @MainActor in
+            guard let pendingFocus else { return }
+            await Task.yield()
+            guard !Task.isCancelled, self.pendingFocus == pendingFocus else { return }
+            focusedField = pendingFocus
+            self.pendingFocus = nil
         }
     }
 
@@ -124,7 +146,6 @@ struct PromptTemplateFillView: View {
             HStack(spacing: 12) {
                 Spacer()
                 Button(usesChinese ? "取消" : "Cancel", action: onCancel)
-                    .keyboardShortcut(.cancelAction)
 
                 Button {
                     submit()
@@ -136,7 +157,7 @@ struct PromptTemplateFillView: View {
                     }
                 }
                 .buttonStyle(.borderedProminent)
-                .keyboardShortcut(.defaultAction)
+                .focused($isCopyFocused)
             }
         }
         .padding(24)
@@ -146,263 +167,271 @@ struct PromptTemplateFillView: View {
     }
 
     private var compactContent: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
-                Button(action: onCancel) {
-                    Image(systemName: "chevron.left")
+        VStack(spacing: 8) {
+            compactHeader
+
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        fieldStack
+                        preview(minHeight: 78, maxHeight: nil)
+                    }
+                    .padding(12)
+                    .disabled(didCopy)
                 }
-                .buttonStyle(.plain)
-                .frame(width: 32, height: 32)
-                .help(usesChinese ? "返回搜索结果" : "Back to Search Results")
-                .accessibilityLabel(
-                    usesChinese ? "返回搜索结果" : "Back to Search Results"
-                )
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(usesChinese ? "填写后复制" : "Fill and Copy")
-                        .font(.headline)
-                    Text(request.promptTitle)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                .background(Color(nsColor: .controlBackgroundColor), in: .rect(cornerRadius: 14))
+                .clipShape(.rect(cornerRadius: 14))
+                .onChange(of: focusedField) { _, field in
+                    if let field { proxy.scrollTo(field) }
                 }
-
-                Spacer()
-
-                Text(
-                    "\(request.template.variables.count)"
-                )
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
-                .accessibilityLabel(
-                    usesChinese
-                        ? "\(request.template.variables.count) 个变量"
-                        : "\(request.template.variables.count) variables"
-                )
             }
 
-            Divider()
+            compactFooter
+        }
+        .accessibilityIdentifier("quick-fill")
+    }
 
-            variableFields
+    private var compactHeader: some View {
+        HStack(spacing: 10) {
+            Button(action: onCancel) {
+                Label("Back", systemImage: "chevron.left")
+                    .frame(minHeight: 32)
+            }
+            .help("Back to Quick Search")
+            .accessibilityLabel("Back to Quick Search")
+            .accessibilityIdentifier("quick-fill-back")
+            .disabled(didCopy)
 
-            preview(minHeight: 78, maxHeight: 112)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Fill Variables")
+                    .font(.system(size: 15, weight: .semibold))
+                Text(request.promptTitle)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .modifier(QuickSearchChrome(usesNativePopoverSurface: usesNativePopoverSurface))
+    }
 
-            validationMessage
-
-            Divider()
-
-            HStack {
-                Text(
-                    usesChinese
-                        ? "Tab 切换 · Return 复制 · Esc 返回"
-                        : "Tab to move · Return to copy · Esc to go back"
-                )
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
-
-                Spacer()
-
-                Button {
-                    submit()
-                } label: {
-                    Label {
-                        Text(usesChinese ? "复制" : "Copy")
-                    } icon: {
-                        Image(systemName: "doc.on.doc")
+    private var compactFooter: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if hasAttemptedCopy, !isComplete {
+                validationMessage
+            } else if let copyError {
+                Label(copyError, systemImage: "exclamationmark.circle")
+                    .foregroundStyle(.red)
+                    .font(.caption)
+                    .accessibilityIdentifier("quick-copy-error")
+            }
+            HStack(spacing: 8) {
+                if didCopy {
+                    Spacer(minLength: 0)
+                    QuickSearchCopyConfirmation()
+                } else {
+                    Text("Tab to Move · ↩ Copy · Esc Back")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    Spacer(minLength: 4)
+                    Button(action: submit) {
+                        Label("Copy Prompt", systemImage: "doc.on.doc")
+                            .frame(minHeight: 24)
                     }
+                    .buttonStyle(.borderedProminent)
+                    .focused($isCopyFocused)
+                    .accessibilityIdentifier("quick-fill-copy")
                 }
-                .buttonStyle(.borderedProminent)
-                .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(14)
-        .frame(width: 410, height: 480, alignment: .top)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .frame(minHeight: 44)
+        .modifier(QuickSearchChrome(usesNativePopoverSurface: usesNativePopoverSurface))
     }
 
     private var variableFields: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 16) {
-                ForEach(request.template.fields) { field in
-                    if field.isRepeatable {
-                        repeatableField(field)
-                    } else {
-                        valueField(field)
-                    }
+        ScrollViewReader { proxy in
+            ScrollView { fieldStack }
+                .frame(minHeight: 80, maxHeight: 210)
+                .onChange(of: focusedField) { _, field in
+                    if let field { proxy.scrollTo(field) }
                 }
-            }
-            .padding(.vertical, 2)
         }
-        .frame(
-            minHeight: presentation == .sheet ? 80 : 90,
-            maxHeight: presentation == .sheet ? 210 : 150
-        )
     }
 
-    private func valueField(
-        _ field: PromptTemplateVariable
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+    private var fieldStack: some View {
+        // Keep fields instantiated for native Tab traversal, even below the fold.
+        VStack(alignment: .leading, spacing: 16) {
+            ForEach(request.template.fields) { field in
+                if field.isRepeatable {
+                    repeatableField(field)
+                } else {
+                    valueField(field)
+                }
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
+    private func valueField(_ field: PromptTemplateVariable) -> some View {
+        let target = TemplateFieldFocus(variableID: field.id, itemID: nil)
+        return VStack(alignment: .leading, spacing: 8) {
             Text(field.name)
                 .font(.caption.weight(.medium))
                 .foregroundStyle(.secondary)
 
             TextField(
-                usesChinese
-                    ? "输入\(field.name)"
-                    : "Enter \(field.name)",
+                presentation == .compact ? LocalizedStringKey("Enter a value") : LocalizedStringKey(usesChinese ? "输入\(field.name)" : "Enter \(field.name)"),
                 text: binding(for: field.name)
             )
             .textFieldStyle(.roundedBorder)
-            .focused(
-                $focusedField,
-                equals: TemplateFieldFocus(
-                    variableID: field.id,
-                    itemIndex: nil
-                )
-            )
+            .focused($focusedField, equals: target)
             .accessibilityLabel(field.name)
-            .onSubmit(submit)
+            .accessibilityIdentifier("quick-fill-field-\(field.id)")
+            .id(target)
         }
     }
 
-    private func repeatableField(
-        _ field: PromptTemplateVariable
-    ) -> some View {
-        let items = repeatableValues[field.name] ?? [""]
-
+    private func repeatableField(_ field: PromptTemplateVariable) -> some View {
+        let items = repeatableItems[field.name] ?? []
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Text(field.name)
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
-
-                Text(usesChinese ? "可重复" : "Repeatable")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-
-                Spacer()
-
-                Text(
-                    "\(items.count)/\(PromptTemplate.maximumRepeatableValueCount)"
-                )
-                .font(.caption2.monospacedDigit())
-                .foregroundStyle(.tertiary)
-
-                Button {
-                    addRepeatableValue(for: field)
-                } label: {
-                    Image(systemName: "plus.circle.fill")
+                if presentation == .compact {
+                    Text("Repeatable").font(.caption2).foregroundStyle(.secondary)
+                } else {
+                    Text(usesChinese ? "可重复" : "Repeatable").font(.caption2).foregroundStyle(.secondary)
                 }
-                .buttonStyle(.borderless)
-                .disabled(
-                    items.count
-                        >= PromptTemplate.maximumRepeatableValueCount
-                )
-                .help(
-                    usesChinese
-                        ? "添加一项"
-                        : "Add Item"
-                )
-                .accessibilityLabel(
-                    usesChinese
-                        ? "为\(field.name)添加一项"
-                        : "Add an item to \(field.name)"
-                )
+                Spacer()
+                Text("\(items.count)/\(PromptTemplate.maximumRepeatableValueCount)")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                if presentation == .sheet { addButton(for: field, count: items.count) }
             }
 
-            ForEach(items.indices, id: \.self) { index in
+            ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                let target = TemplateFieldFocus(variableID: field.id, itemID: item.id)
                 HStack(spacing: 6) {
                     TextField(
-                        usesChinese
-                            ? "第 \(index + 1) 项"
-                            : "Item \(index + 1)",
-                        text: repeatableBinding(
-                            for: field.name,
-                            index: index
-                        )
+                        itemLabel(at: index),
+                        text: repeatableBinding(for: field.name, itemID: item.id)
                     )
                     .textFieldStyle(.roundedBorder)
-                    .focused(
-                        $focusedField,
-                        equals: TemplateFieldFocus(
-                            variableID: field.id,
-                            itemIndex: index
-                        )
-                    )
-                    .accessibilityLabel(
-                        usesChinese
-                            ? "\(field.name)，第 \(index + 1) 项"
-                            : "\(field.name), item \(index + 1)"
-                    )
-                    .onSubmit(submit)
+                    .focused($focusedField, equals: target)
+                    .accessibilityLabel(itemAccessibilityLabel(for: field, at: index))
+                    .accessibilityIdentifier("quick-fill-field-\(field.id)-\(index + 1)")
 
                     if items.count > 1 {
                         Button {
-                            removeRepeatableValue(
-                                for: field,
-                                at: index
-                            )
+                            removeRepeatableValue(for: field, itemID: item.id)
                         } label: {
                             Image(systemName: "minus.circle")
+                                .frame(minWidth: presentation == .compact ? 32 : nil, minHeight: presentation == .compact ? 32 : nil)
                         }
                         .buttonStyle(.borderless)
-                        .help(
-                            usesChinese
-                                ? "移除这一项"
-                                : "Remove Item"
-                        )
-                        .accessibilityLabel(
-                            usesChinese
-                                ? "移除\(field.name)的第 \(index + 1) 项"
-                                : "Remove item \(index + 1) from \(field.name)"
-                        )
+                        .help(presentation == .compact ? LocalizedStringKey("Remove Item \(index + 1)") : LocalizedStringKey(usesChinese ? "移除这一项" : "Remove Item"))
+                        .accessibilityLabel(removeAccessibilityLabel(for: field, at: index))
+                        .accessibilityIdentifier("quick-fill-remove-\(field.id)-\(index + 1)")
                     }
                 }
+                .id(target)
             }
+
+            if presentation == .compact { addButton(for: field, count: items.count) }
         }
     }
 
-    private func preview(
-        minHeight: CGFloat,
-        maxHeight: CGFloat
-    ) -> some View {
-        GroupBox {
-            ScrollView {
-                Text(renderedPrompt)
-                    .textSelection(.enabled)
-                    .frame(
-                        maxWidth: .infinity,
-                        alignment: .leading
-                    )
-                    .padding(12)
+    private func itemLabel(at index: Int) -> LocalizedStringKey {
+        if presentation == .compact { return "Item \(index + 1)" }
+        return LocalizedStringKey(usesChinese ? "第 \(index + 1) 项" : "Item \(index + 1)")
+    }
+
+    private func itemAccessibilityLabel(for field: PromptTemplateVariable, at index: Int) -> LocalizedStringKey {
+        if presentation == .compact { return "\(field.name), item \(index + 1)" }
+        return LocalizedStringKey(usesChinese ? "\(field.name)，第 \(index + 1) 项" : "\(field.name), item \(index + 1)")
+    }
+
+    private func removeAccessibilityLabel(for field: PromptTemplateVariable, at index: Int) -> LocalizedStringKey {
+        if presentation == .compact { return "Remove Item \(index + 1)" }
+        return LocalizedStringKey(usesChinese ? "移除\(field.name)的第 \(index + 1) 项" : "Remove item \(index + 1) from \(field.name)")
+    }
+
+    private func addButton(for field: PromptTemplateVariable, count: Int) -> some View {
+        Button {
+            addRepeatableValue(for: field)
+        } label: {
+            if presentation == .compact {
+                Label("Add Item", systemImage: "plus")
+                    .frame(minHeight: 32)
+            } else {
+                Image(systemName: "plus.circle.fill")
             }
-            .frame(minHeight: minHeight, maxHeight: maxHeight)
+        }
+        .buttonStyle(.borderless)
+        .disabled(count >= PromptTemplate.maximumRepeatableValueCount)
+        .help(presentation == .compact ? LocalizedStringKey("Add Item") : LocalizedStringKey(usesChinese ? "添加一项" : "Add Item"))
+        .accessibilityLabel(presentation == .compact ? LocalizedStringKey("Add Item") : LocalizedStringKey(usesChinese ? "为\(field.name)添加一项" : "Add an item to \(field.name)"))
+        .accessibilityIdentifier("quick-fill-add-\(field.id)")
+    }
+
+    private func preview(minHeight: CGFloat, maxHeight: CGFloat?) -> some View {
+        GroupBox {
+            Group {
+                if let maxHeight {
+                    ScrollView { previewText }
+                        .frame(minHeight: minHeight, maxHeight: maxHeight)
+                } else {
+                    previewText
+                        .frame(minHeight: minHeight, alignment: .topLeading)
+                }
+            }
             .background(Color(nsColor: .textBackgroundColor), in: .rect(cornerRadius: 10))
         } label: {
             Label {
-                Text(usesChinese ? "实时预览" : "Live Preview")
+                if presentation == .compact { Text("Live Preview") }
+                else { Text(usesChinese ? "实时预览" : "Live Preview") }
             } icon: {
                 Image(systemName: "doc.text")
             }
         }
+        .accessibilityIdentifier("quick-fill-preview")
+    }
+
+    private var previewText: some View {
+        Text(renderedPrompt)
+            .font(.system(size: 13))
+            .textSelection(.enabled)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12)
     }
 
     @ViewBuilder
     private var validationMessage: some View {
         if hasAttemptedCopy, let firstMissing = missingFields.first {
-            Label {
-                Text(
-                    usesChinese
-                        ? "请填写“\(firstMissing.name)”。"
-                        : "Enter a value for “\(firstMissing.name)”."
-                )
-            } icon: {
-                Image(systemName: "exclamationmark.circle")
-            }
-            .font(.caption)
-            .foregroundStyle(.red)
-            .accessibilityAddTraits(.isStaticText)
+            Label(validationLabel(for: firstMissing), systemImage: "exclamationmark.circle")
+                .font(.caption)
+                .foregroundStyle(.red)
+                .accessibilityIdentifier("quick-fill-validation")
         }
+    }
+
+    private func validationLabel(for field: PromptTemplateVariable) -> LocalizedStringKey {
+        if presentation == .compact {
+            if field.isRepeatable {
+                let values = repeatableValues[field.name, default: []]
+                if values.allSatisfy({ $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) {
+                    return "Enter at least one item for “\(field.name)”."
+                }
+                return "Fill or remove each item for “\(field.name)”."
+            }
+            return "Enter a value for “\(field.name)”."
+        }
+        return LocalizedStringKey(usesChinese ? "请填写“\(field.name)”。" : "Enter a value for “\(field.name)”.")
     }
 
     private func binding(for variable: String) -> Binding<String> {
@@ -412,114 +441,86 @@ struct PromptTemplateFillView: View {
         )
     }
 
-    private func repeatableBinding(
-        for variable: String,
-        index: Int
-    ) -> Binding<String> {
+    private func repeatableBinding(for variable: String, itemID: UUID) -> Binding<String> {
         Binding(
-            get: {
-                let items = repeatableValues[variable] ?? []
-                guard items.indices.contains(index) else { return "" }
-                return items[index]
-            },
+            get: { repeatableItems[variable]?.first { $0.id == itemID }?.value ?? "" },
             set: { newValue in
-                var items = repeatableValues[variable] ?? [""]
-                guard items.indices.contains(index) else { return }
-                items[index] = newValue
-                repeatableValues[variable] = items
+                guard var items = repeatableItems[variable],
+                      let index = items.firstIndex(where: { $0.id == itemID }) else { return }
+                items[index].value = newValue
+                repeatableItems[variable] = items
             }
         )
     }
 
-    private func addRepeatableValue(
-        for field: PromptTemplateVariable
-    ) {
-        var items = repeatableValues[field.name] ?? [""]
-        guard
-            items.count < PromptTemplate.maximumRepeatableValueCount
-        else {
-            return
-        }
-
-        items.append("")
-        repeatableValues[field.name] = items
-        let newIndex = items.count - 1
-        Task { @MainActor in
-            await Task.yield()
-            focusedField = TemplateFieldFocus(
-                variableID: field.id,
-                itemIndex: newIndex
-            )
-        }
+    private func addRepeatableValue(for field: PromptTemplateVariable) {
+        var items = repeatableItems[field.name, default: []]
+        guard items.count < PromptTemplate.maximumRepeatableValueCount else { return }
+        let item = RepeatableItem()
+        items.append(item)
+        repeatableItems[field.name] = items
+        pendingFocus = TemplateFieldFocus(variableID: field.id, itemID: item.id)
     }
 
-    private func removeRepeatableValue(
-        for field: PromptTemplateVariable,
-        at index: Int
-    ) {
-        var items = repeatableValues[field.name] ?? [""]
-        guard items.count > 1, items.indices.contains(index) else {
-            return
-        }
-
+    private func removeRepeatableValue(for field: PromptTemplateVariable, itemID: UUID) {
+        guard var items = repeatableItems[field.name], items.count > 1,
+              let index = items.firstIndex(where: { $0.id == itemID }) else { return }
         items.remove(at: index)
-        repeatableValues[field.name] = items
-        focusedField = TemplateFieldFocus(
-            variableID: field.id,
-            itemIndex: min(index, items.count - 1)
-        )
+        repeatableItems[field.name] = items
+        pendingFocus = TemplateFieldFocus(variableID: field.id, itemID: items[min(index, items.count - 1)].id)
     }
 
-    private func focusTarget(
-        for field: PromptTemplateVariable?
-    ) -> TemplateFieldFocus? {
-        guard let field else { return nil }
-        return TemplateFieldFocus(
-            variableID: field.id,
-            itemIndex: field.isRepeatable ? 0 : nil
-        )
+    private func focusTarget(for field: PromptTemplateVariable) -> TemplateFieldFocus {
+        TemplateFieldFocus(variableID: field.id, itemID: field.isRepeatable ? repeatableItems[field.name]?.first?.id : nil)
     }
 
     private var firstMissingFocusTarget: TemplateFieldFocus? {
-        for field in request.template.fields {
-            if field.isRepeatable {
-                let items = repeatableValues[field.name] ?? [""]
-                if let index = items.firstIndex(where: {
-                    $0.trimmingCharacters(
-                        in: .whitespacesAndNewlines
-                    ).isEmpty
-                }) {
-                    return TemplateFieldFocus(
-                        variableID: field.id,
-                        itemIndex: index
-                    )
-                }
-            } else if values[field.name]?
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-                .isEmpty != false {
-                return TemplateFieldFocus(
-                    variableID: field.id,
-                    itemIndex: nil
-                )
-            }
+        guard let field = missingFields.first else { return nil }
+        if field.isRepeatable, let item = repeatableItems[field.name]?.first(where: {
+            $0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }) {
+            return TemplateFieldFocus(variableID: field.id, itemID: item.id)
         }
-        return nil
+        return focusTarget(for: field)
+    }
+
+    private func handleFillKey(_ event: NSEvent) -> Bool {
+        guard let key = PromptNavigationKey(event) else { return false }
+        switch key {
+        case .escape:
+            if !event.isARepeat { onCancel() }
+            return true
+        case .enter:
+            guard !event.isARepeat, !didCopy else { return true }
+            if isCopyFocused || focusedField != nil || (event.window?.firstResponder as? NSTextView)?.isFieldEditor == true {
+                submit()
+                return true
+            }
+            // Allow native activation when a button, rather than a field, is focused.
+            return false
+        case .tab, .backTab, .up, .down:
+            return false
+        }
     }
 
     private func submit() {
+        guard !didCopy else { return }
         guard isComplete else {
             hasAttemptedCopy = true
             focusedField = firstMissingFocusTarget
             return
         }
-
-        if onCopy(renderedPrompt) {
-            hasAttemptedCopy = false
-        }
+        hasAttemptedCopy = false
+        _ = onCopy(renderedPrompt)
     }
+}
+
+private struct RepeatableItem {
+    let id = UUID()
+    var value = ""
 }
 
 private struct TemplateFieldFocus: Hashable {
     let variableID: String
-    let itemIndex: Int?
+    let itemID: UUID?
 }
