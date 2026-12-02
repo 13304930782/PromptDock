@@ -202,23 +202,27 @@ struct PromptDetailView: View {
             if expanded {
                 favoriteButton(for: prompt).labelStyle(.iconOnly)
                 historyButton(for: prompt).labelStyle(.iconOnly)
-            }
-
-            Menu {
-                if !expanded {
+            } else {
+                Menu {
                     favoriteButton(for: prompt)
                     historyButton(for: prompt)
-                    Divider()
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .frame(width: 32, height: 32)
                 }
-                Button(role: .destructive) { onDelete(prompt) } label: {
-                    Label("Delete", systemImage: "trash")
-                }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .frame(width: 32, height: 32)
+                .menuIndicator(.hidden)
+                .accessibilityLabel(usesChinese ? "更多提示词操作" : "More Prompt Actions")
             }
-            .menuIndicator(.hidden)
-            .accessibilityLabel(usesChinese ? "更多提示词操作" : "More Prompt Actions")
+
+            Button { onDelete(prompt) } label: {
+                Label("Delete", systemImage: "trash")
+                    .labelStyle(.iconOnly)
+                    .frame(minWidth: 32, minHeight: 32)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(Text("Delete"))
+            .accessibilityIdentifier("prompt-detail-delete")
+            .help(Text("Delete"))
         }
         .buttonStyle(.plain)
         .padding(6)
