@@ -920,7 +920,14 @@
       }
     },
     "Delete “%@”" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除“%@”"
+          }
+        }
+      }
     },
     "Delete Category" : {
       "localizations" : {
@@ -2259,7 +2266,14 @@
       }
     },
     "This will permanently delete “%@”. This action cannot be undone." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将永久删除“%@”。此操作无法撤销。"
+          }
+        }
+      }
     },
     "Time Machine, disk synchronization, and other macOS backups are controlled by your system settings." : {
       "localizations" : {
