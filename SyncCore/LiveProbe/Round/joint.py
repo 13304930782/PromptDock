@@ -46,23 +46,55 @@ def phone_profile():
 
 
 def device_json(*args):
+    listing = args[:2] == ('list','devices')
+    install = args[:2] == ('device','install')
+    stage = '设备列表' if listing else ('安装结果（勿重复安装）' if install else '手机应用列表')
+    key = 'devices' if listing else ('installedApplications' if install else 'apps')
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)/'result.json'
-        v.capture('无法读取已连接手机，请检查解锁、信任和开发者模式。', '/usr/bin/xcrun','devicectl',*args,'--json-output',path)
-        return json.loads(path.read_bytes())['result']
+        try:
+            proc = subprocess.run(['/usr/bin/xcrun','devicectl',*args,'--json-output',path],
+                                  stdin=subprocess.DEVNULL,capture_output=True,timeout=60)
+        except subprocess.TimeoutExpired:
+            raise v.Rejected(stage+'：命令超时。')
+        except OSError:
+            raise v.Rejected(stage+'：开发工具无法启动。')
+        try: obj = json.loads(path.read_bytes())
+        except (OSError,ValueError): obj = None
+        if not isinstance(obj,dict): obj = {}
+        info = obj.get('info')
+        if proc.returncode or 'error' in obj or (isinstance(info,dict) and info.get('outcome')=='failed'):
+            # Never echo stdout, stderr or arbitrary error fields: these can include device IDs.
+            error = obj.get('error')
+            error = error if isinstance(error,dict) else {}
+            code = error.get('code')
+            if error.get('domain')=='com.apple.dt.CoreDeviceError' and type(code) is int:
+                if code==1000: raise v.Rejected(stage+'：Xcode 未找到目标设备（1000）。')
+                raise v.Rejected(stage+f'：设备服务报错（{code}）。')
+            if b'unable to find utility' in proc.stderr.lower() or b'requires xcode' in proc.stderr.lower():
+                raise v.Rejected(stage+'：当前开发工具目录找不到完整 Xcode 的设备工具。')
+            raise v.Rejected(stage+f'：命令失败（退出码 {proc.returncode}）。')
+        result = obj.get('result')
+        v.require(isinstance(result,dict) and isinstance(result.get(key),list) and
+                  all(isinstance(item,dict) for item in result[key]),stage+'：返回结果无法解析或格式不符。')
+        return result
 
 
 def choose(devices, allowed):
     v.require(isinstance(allowed,list) and len(allowed)==1 and isinstance(allowed[0],str) and allowed[0], '授权未限定一部手机。')
     found = []
     for d in devices:
-        hw = d.get('hardwareProperties',{})
-        if hw.get('udid') != allowed[0] or hw.get('deviceType') != 'iPhone': continue
-        conn = d.get('connectionProperties',{})
-        if conn.get('pairingState') != 'paired' or conn.get('transportType') != 'wired': continue
-        if d.get('deviceProperties',{}).get('developerModeStatus') != 'enabled': continue
+        hw = d.get('hardwareProperties')
+        if not isinstance(hw,dict) or hw.get('udid') != allowed[0]: continue
+        v.require(hw.get('deviceType') == 'iPhone','登记目标不是可识别的 iPhone。')
+        conn = d.get('connectionProperties') or {}
+        props = d.get('deviceProperties') or {}
+        v.require(isinstance(conn,dict) and isinstance(props,dict),'设备状态格式不符。')
+        v.require(conn.get('pairingState')=='paired','Xcode 未确认与手机配对。')
+        v.require(conn.get('transportType')=='wired','Xcode 未确认有线连接。')
+        v.require(props.get('developerModeStatus')=='enabled','Xcode 未确认手机开发者模式已开启。')
         found.append(allowed[0])
-    v.require(len(found)==1,'未匹配到唯一已登记、有线连接、已信任且开启开发者模式的 iPhone。')
+    v.require(len(found)==1,'Xcode 未识别到唯一匹配授权的手机。')
     return found[0]
 
 
@@ -80,6 +112,13 @@ def target(path):
 def main():
     reason = '请在自己的 Mac 交互终端操作。'
     try:
+        if sys.platform=='darwin' and sys.argv[1:]==['--check']:
+            reason = '只读检查未完成。'
+            profile = approved_profile()
+            v.require(profile is not None,'未找到本轮已下载授权。')
+            target(profile)
+            print('已核对独立授权、设备状态和手机应用列表。未签名、未安装。')
+            return 0
         v.require(sys.platform=='darwin' and sys.stdin.isatty() and sys.stdout.isatty() and len(sys.argv)==1, reason)
         out = sign.HERE/'Signed'
         v.require(not out.exists() and not out.is_symlink(), '已有签名副本，停止，不覆盖。')
