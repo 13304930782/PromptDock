@@ -114,7 +114,7 @@ def prepare(work, label, bundle):
     return app, embedded, run, ent, arches
 
 
-def main():
+def main(joint_profile=None):
     reason = '请在本机 Mac 交互终端操作。'
     try:
         v.require(sys.platform == 'darwin' and sys.stdin.isatty() and sys.stdout.isatty(), '')
@@ -127,8 +127,11 @@ def main():
         output = HERE / 'Signed'
         reason = '签名目录已存在，请使用全新解压目录。'
         v.require(not os.path.lexists(output), '')
-        reason = '未确认本地复制和签名。'
-        v.require(input('仅在本机创建私有副本并开发签名，不安装、不启动。确认请输入“同意”：') == '同意', '')
+        if joint_profile is not None:
+            args.phone_profile = joint_profile
+        else:
+            reason = '未确认本地复制和签名。'
+            v.require(input('仅在本机创建私有副本并开发签名，不安装、不启动。确认请输入“同意”：') == '同意', '')
         reason = '未找到有效的本机开发签名身份。'
         listing = v.capture('', SECURITY, 'find-identity', '-v', '-p', 'codesigning').decode()
         identities = set(re.findall(r'^\s*\d+\) ([A-F0-9]{40}) "Apple Development: ', listing, re.M))
