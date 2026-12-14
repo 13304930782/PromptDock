@@ -1,0 +1,5 @@
+/out/
+/*.log
+/*.plist
+/*.entitlements
+/PDProbe.xcodeproj/
