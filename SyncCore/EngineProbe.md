@@ -27,3 +27,9 @@ https://developer.apple.com/documentation/cloudkit/cksyncengine-5sie5/recordzone
 https://developer.apple.com/help/account/reference/supported-capabilities-macos/
 https://developer.apple.com/videos/play/wwdc2023/10188/
 https://github.com/apple/sample-cloudkit-sync-engine
+
+## 12 月 14 日 16:09 更新（取代前述未联网状态）
+
+手机与 Mac 开发环境签名和推送权限已核验，未替换 TestFlight。首轮把登录事件一概当成换账号停止，是否写入不明，不再使用那一轮。修正后本机九项离线用例通过。所有者回传 MacPair-02（eae41f4）独立开发区四步主动收发 4/4：建区、创建、修改、删除均有云端回执。新库分别收到 initial，重开两库均为 none。重开甲看到修改、重开乙收到明确删除。手动收发不证明自动同步。
+
+Auto 验证入口与 iPhone、Mac Direct 编辑器共用 CloudEditorCommit 保存路径，隔离库单示例，不替换日用同步。Mac 自动建区后，用户断网，使用编辑器保存逻辑新增和编辑，再启动新进程，先核对离线磁盘内容、历史版本及标识，重新联网后核对账号，从本机库恢复唯一待发条目，交给系统调度。只认可明确匹配的保存回执，不主动收发。手机本轮仅编译模拟器入口；实机需要独立获准标识。尚未验证实际编辑界面、手机接收、后台、六类数据、迁移或正式环境。

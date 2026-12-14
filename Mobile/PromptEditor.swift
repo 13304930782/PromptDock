@@ -168,48 +168,16 @@ private struct PromptForm: View {
 
     private func save() {
         guard draft.valid else { return }
-        let title = CategoryNameIdentity.trimmed(draft.title)
         do {
-            let prompt: Prompt?
-            if let id = promptID {
-                let descriptor = FetchDescriptor<Prompt>(predicate: #Predicate { $0.id == id })
-                guard let current = try context.fetch(descriptor).first else {
-                    saveError = tr("这条提示词已被删除。请先复制草稿再关闭。", "This prompt was deleted. Copy your draft before closing.")
-                    return
-                }
-                prompt = current
-            } else {
-                prompt = nil
-            }
-            let category = matchingCategory(draft.category)?.name ?? draft.category
-            // Stage new metadata here, rather than committing it before the prompt.
-            if !category.isEmpty && !categories.contains(where: { $0.name == category }) {
-                context.insert(PromptCategory(name: category, sortOrder: (categories.last?.sortOrder ?? -1) + 1))
-            }
-            let item: Prompt
-            if let prompt {
-                try Phase1Service.captureVersionIfChanged(for: prompt, title: title, category: category, content: draft.content, in: context)
-                item = prompt
-                item.title = title
-                item.category = category
-                item.content = draft.content
-                item.updatedDate = .now
-            } else {
-                item = Prompt(title: title, category: category, content: draft.content)
-                context.insert(item)
-            }
-            for tag in tags {
-                let selected = draft.tags.contains(tag.name)
-                if selected && !tag.promptIDs.contains(item.id) { tag.promptIDs.append(item.id) }
-                if !selected && tag.promptIDs.contains(item.id) { tag.promptIDs.removeAll { $0 == item.id } }
-            }
-            for name in draft.tags.subtracting(tags.map(\.name)) {
-                context.insert(PromptTag(name: name, promptIDs: [item.id]))
-            }
-            try context.save()
+            try CloudEditorCommit.save(
+                promptID: promptID, title: draft.title, body: draft.content,
+                category: matchingCategory(draft.category)?.name ?? draft.category,
+                selectedTags: draft.tags, categories: categories, tags: tags, in: context
+            )
             dismiss()
+        } catch CloudEditorCommit.Failure.deleted {
+            saveError = tr("这条提示词已被删除。请先复制草稿再关闭。", "This prompt was deleted. Copy your draft before closing.")
         } catch {
-            context.rollback()
             saveError = error.localizedDescription
         }
     }

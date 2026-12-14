@@ -260,20 +260,23 @@ struct MainView: View {
                 )
             ) { draft in
                 #if PROMPTDOCK_CLOUD_DIRECT
-                // Keep the draft open on failure; a missing edit target is never a new prompt.
-                let editorPrompt = try request.promptID.map { id in
-                    let descriptor = FetchDescriptor<Prompt>(predicate: #Predicate { $0.id == id })
-                    guard let current = try modelContext.fetch(descriptor).first else {
-                        throw NSError(domain: "PromptDock.Editor", code: 1, userInfo: [
-                            NSLocalizedDescriptionKey: cloudText(
-                                "这条提示词已被删除。请先复制草稿再关闭。",
-                                "This prompt was deleted. Copy your draft before closing."
-                            )
-                        ])
+                do {
+                    let saved = try CloudEditorCommit.save(
+                        promptID: request.promptID, draft: draft, using: viewModel, in: modelContext
+                    )
+                    if request.promptID == nil {
+                        viewModel.selectedSection = .all
+                        viewModel.selectedPromptID = saved.id
                     }
-                    return current
+                } catch CloudEditorCommit.Failure.deleted {
+                    throw NSError(domain: "PromptDock.Editor", code: 1, userInfo: [
+                        NSLocalizedDescriptionKey: cloudText(
+                            "这条提示词已被删除。请先复制草稿再关闭。",
+                            "This prompt was deleted. Copy your draft before closing."
+                        )
+                    ])
                 }
-                #endif
+                #else
                 if let editorPrompt {
                     try viewModel.updatePrompt(
                         editorPrompt,
@@ -288,6 +291,7 @@ struct MainView: View {
                     viewModel.selectedSection = .all
                     viewModel.selectedPromptID = createdPrompt.id
                 }
+                #endif
             }
         }
         .sheet(item: $templateCopyRequest) { request in
