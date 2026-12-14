@@ -1,11 +1,17 @@
 import SwiftData
 import SwiftUI
+import UIKit
 
 struct TemplateFill: View {
     @Environment(\.dismiss) private var dismiss
     @Query private var definitions: [TemplateVariableDefinition]
     @State private var fields: [Field] = []
     @FocusState private var focusedItem: UUID?
+    @State private var keyboardVisible = false
+    private var compactEntry: Bool {
+        (keyboardVisible || focusedItem != nil) && fields.count <= 2 &&
+            fields.allSatisfy { !$0.variable.isRepeatable }
+    }
 
     private let initialFieldID: String?
     @State private var requestedItem: UUID?
@@ -41,8 +47,8 @@ struct TemplateFill: View {
         NavigationStack {
             ScrollViewReader { proxy in
                 Form {
-                    Section {
-                        Text(verbatim: title).font(.headline)
+                    if !compactEntry {
+                        Section { Text(verbatim: title).font(.headline) }
                     }
                     ForEach($fields) { $field in
                         Section {
@@ -67,6 +73,13 @@ struct TemplateFill: View {
                         }
                         .fixedSize(horizontal: false, vertical: true)
                     }
+                }
+                .listSectionSpacing(compactEntry ? .compact : .default)
+                .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+                    keyboardVisible = true
+                }
+                .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                    keyboardVisible = false
                 }
                 .onChange(of: fields.isEmpty) { _, empty in
                     if !empty, let initialFieldID { requestFocus(initialFieldID, using: proxy) }
