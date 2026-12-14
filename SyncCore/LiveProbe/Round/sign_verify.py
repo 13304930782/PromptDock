@@ -24,6 +24,17 @@ PHONE = 'com.banghequ.PromptDock.SyncLab'
 SECURITY = '/usr/bin/security'
 
 
+class ProfileProblem(Exception):
+    # Only fixed messages reach the terminal. Never include paths or credential data.
+    messages = ('本机未找到这个测试版的专用授权。', '本机有授权文件无法读取，暂不能判断是否缺少授权。',
+                '已找到对应授权，但有效期、设备或开发权限不符合要求。',
+                '授权有效，但本机没有与它匹配的可用开发签名身份。')
+
+    def __init__(self, bundle, level):
+        super().__init__(('Mac：' if bundle == v.MAC_ID else 'iPhone：') + self.messages[level])
+        self.level = level
+
+
 def profile_for(bundle, explicit, identities, snapshot):
     mac = bundle == v.MAC_ID
     suffixes = ('.provisionprofile', '.mobileprovision') if mac else ('.mobileprovision',)
@@ -32,27 +43,37 @@ def profile_for(bundle, explicit, identities, snapshot):
         p for folder in folders for p in
         (Path.home() / 'Library' / folder / 'Provisioning Profiles').glob('*') if p.suffix in suffixes)
     matches = []
+    level = 0
     for path in paths:
         if path.is_symlink() or not path.is_file():
+            level = max(level, 1)
             continue
         try:
             data = path.read_bytes()
             snapshot.write_bytes(data)
-            v.check_profile(snapshot, bundle)
             profile = plistlib.loads(v.capture('', SECURITY, 'cms', '-D', '-i', snapshot))
+            ent = profile['Entitlements']
+            if not isinstance(ent, dict) or not any(ent.get(k) for k in v.APP_IDS):
+                level = max(level, 1)
+                continue
+            if not any(ent.get(k) == v.TEAM + '.' + bundle for k in v.APP_IDS):
+                continue  # Original app and other apps never qualify as SyncLab.
+            level = max(level, 2)
+            v.check_profile(snapshot, bundle)
             devices = profile.get('ProvisionedDevices')
             if not isinstance(devices, list) or not devices or profile.get('ProvisionsAllDevices'):
                 continue
-            if not mac and profile['Entitlements'].get('get-task-allow') is not True:
+            if not mac and ent.get('get-task-allow') is not True:
                 continue
+            level = 3
             for cert in profile['DeveloperCertificates']:
                 fingerprint = hashlib.sha1(cert).hexdigest().upper()
                 if fingerprint in identities:
                     matches.append((profile['ExpirationDate'], fingerprint, data))
-        except (v.Rejected, OSError, ValueError, KeyError, TypeError):
-            continue
+        except (v.Rejected, OSError, ValueError, KeyError, TypeError, plistlib.InvalidFileException):
+            level = max(level, 1)
     if not matches:
-        raise v.Rejected('profile')
+        raise ProfileProblem(bundle, level)
     return max(matches)[1:]
 
 
@@ -117,7 +138,7 @@ def main():
             work = Path(tmp) / 'pair'
             work.mkdir(mode=0o700)
             for label, bundle, explicit in [('Mac', v.MAC_ID, args.mac_profile), ('Phone', PHONE, args.phone_profile)]:
-                reason = label + ' 开发描述文件、权限或证书不匹配。'
+                reason = label + ' 本机授权核对未完成。'
                 identity, data = profile_for(bundle, explicit, identities, Path(tmp) / 'profile')
                 reason = label + ' 应用或权限模板不符。'
                 app, embedded, run, ent, arches = prepare(work, label, bundle)
@@ -147,6 +168,8 @@ def main():
         print('两端核验通过，副本在 Signed。校验码仅供本机使用，勿转发。')
         print('Mac：' + tickets[0] + '  iPhone：' + tickets[1])
         return 0
+    except ProfileProblem as exc:
+        reason = str(exc)
     except SystemExit as exc:
         if exc.code == 0:
             return 0
