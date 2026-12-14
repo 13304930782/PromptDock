@@ -14,6 +14,17 @@ func categoryName(_ name: String) -> String {
 @main
 struct PromptDockMobileApp: App {
     @AppStorage(AppLanguage.storageKey) var choice = AppLanguage.system
+    #if DEBUG && PD_SIX_DEMO
+    init() { UserDefaults.standard.register(defaults: [AppLanguage.storageKey: AppLanguage.simplifiedChinese.rawValue]) }
+    var body: some Scene {
+        WindowGroup {
+            LibraryView()
+                .modelContainer(SixDemo.shared.container)
+                .environment(\.locale, choice.locale)
+                .task { SixDemo.shared.start() }
+        }
+    }
+    #else
     @State private var container: ModelContainer?
     @State private var failed = false
     var body: some Scene {
@@ -42,4 +53,5 @@ struct PromptDockMobileApp: App {
             container = store
         } catch { failed = true }
     }
+    #endif
 }

@@ -75,7 +75,9 @@ struct LibraryView: View {
                 }
             }
         }
+        #if !(DEBUG && PD_SIX_DEMO)
         .modifier(LibrarySyncObserver(paused: !path.isEmpty || create || editing != nil || filling != nil || settings || importer))
+        #endif
         .sheet(isPresented: $create) { PromptEditor() }
         // Keep the draft available even if its detail destination disappears.
         .sheet(item: $editing) { seed in PromptEditor(seed: seed) }
@@ -85,6 +87,7 @@ struct LibraryView: View {
             }
         }
         .sheet(isPresented: $settings) { LibrarySettings() }
+        #if !(DEBUG && PD_SIX_DEMO)
         .sheet(isPresented: $importer) {
             NavigationStack {
                 LibraryBackupView(openImporter: true).toolbar {
@@ -92,9 +95,10 @@ struct LibraryView: View {
                 }
             }
         }
+        #endif
         .overlay(alignment: .top) {
             if copied != nil {
-                Label(tr("已复制到剪贴板", "Copied to clipboard"), systemImage: "checkmark.circle")
+                Label(copyNotice, systemImage: "checkmark.circle")
                     .font(.subheadline.weight(.semibold)).padding(.horizontal, 18).padding(.vertical, 12)
                     .background(.regularMaterial, in: Capsule()).shadow(color: .black.opacity(0.1), radius: 6, y: 3)
                     .padding(.top, 6).allowsHitTesting(false).transition(.opacity)
@@ -163,11 +167,15 @@ struct LibraryView: View {
                 VStack(spacing: 14) {
                     Image(systemName: "rectangle.on.rectangle.angled").font(.system(size: 56, weight: .medium)).foregroundStyle(.blue).padding(.bottom, 10).accessibilityHidden(true)
                     Text(tr("暂无提示词", "No Prompts")).font(.title2.bold())
+                    #if !(DEBUG && PD_SIX_DEMO)
                     Text(tr("新建一条提示词，或导入 Mac 上的 PromptDock 备份。", "Create a prompt or import a PromptDock backup from your Mac."))
                         .foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 285)
+                    #endif
                     Button { create = true } label: { Label(tr("新建提示词", "New Prompt"), systemImage: "plus").fontWeight(.semibold).padding(.horizontal, 12) }
                         .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.large).padding(.top, 12)
+                    #if !(DEBUG && PD_SIX_DEMO)
                     Button(tr("导入备份", "Import Backup")) { importer = true }.frame(minHeight: 44)
+                    #endif
                 }.padding(.horizontal, 24).padding(.vertical, 28).frame(maxWidth: .infinity).containerRelativeFrame(.vertical) { height, _ in max(380, height * 0.91) }
             }.scrollBounceBehavior(.basedOnSize)
         } else if list.isEmpty {
@@ -196,14 +204,23 @@ struct LibraryView: View {
         if PromptTemplate(p.content).hasVariables { filling = FillRequest(id: p.id, fieldID: fieldID) }
         else { _ = copy(p.content, id: p.id) }
     }
+    private var copyNotice: String {
+        #if DEBUG && PD_SIX_DEMO
+        tr("演示模式：未写入剪贴板", "Demo: Clipboard unchanged")
+        #else
+        tr("已复制到剪贴板", "Copied to clipboard")
+        #endif
+    }
     private func copy(_ text: String, id: UUID) -> Bool {
+        #if !(DEBUG && PD_SIX_DEMO)
         let board = UIPasteboard.general, before = UIPasteboard.general.changeCount
         board.string = text
         guard board.changeCount != before else { failed = true; return false }
+        #endif
         recentIDs = ([id] + recent.filter { $0 != id }.prefix(49)).map(\.uuidString).joined(separator: ",")
         noticeTask?.cancel()
         copied = id
-        UIAccessibility.post(notification: .announcement, argument: tr("已复制到剪贴板", "Copied to clipboard"))
+        UIAccessibility.post(notification: .announcement, argument: copyNotice)
         noticeTask = Task { @MainActor in
             try? await Task.sleep(for: .seconds(1.65))
             if !Task.isCancelled { withAnimation { copied = nil } }

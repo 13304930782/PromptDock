@@ -81,9 +81,13 @@ struct LibrarySettings: View {
             Form {
                 Section {
                     NavigationLink { OrganizationView() } label: { Label(tr("整理资料库", "Organize Library"), systemImage: "folder") }
+                    #if !(DEBUG && PD_SIX_DEMO)
                     NavigationLink { LibraryBackupView() } label: { Label(tr("本地备份", "Local Backup"), systemImage: "arrow.up.arrow.down.circle") }
+                    #endif
                 }
+                #if !(DEBUG && PD_SIX_DEMO)
                 CloudControls()
+                #endif
                 Picker(tr("界面语言", "App Language"), selection: $choice) {
                     ForEach(AppLanguage.allCases) { lang in Text(lang.title).tag(lang) }
                 }

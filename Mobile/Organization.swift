@@ -319,6 +319,9 @@ private struct OrganizationEditor: View {
                     PhotosPicker(selection: $photo, matching: .images) {
                         Text(tr("选择照片", "Choose Photo"))
                     }
+                    #if DEBUG && PD_SIX_DEMO
+                    .disabled(true)
+                    #endif
                     if photo != nil { ProgressView() }
                 }
             }

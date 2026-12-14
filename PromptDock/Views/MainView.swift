@@ -39,7 +39,11 @@ struct MainView: View {
     @AppStorage(ShortcutLearningStorage.previousSearchResult)
     private var hasLearnedPreviousSearchShortcut = false
 
+    #if DEBUG && PROMPTDOCK_CLOUD_DIRECT && PD_SIX_DEMO
+    private let clipboardService = ClipboardService(recents: PromptCopyRecents(defaults: PromptDockApp.demoDefaults))
+    #else
     private let clipboardService = ClipboardService()
+    #endif
 
     private var selectedLanguage: AppLanguage {
         AppLanguage(rawValue: languageRawValue) ?? .system
@@ -144,9 +148,11 @@ struct MainView: View {
             libraryNavigation
         }
         #if PROMPTDOCK_CLOUD_DIRECT
+        #if !(DEBUG && PD_SIX_DEMO)
         .modifier(LibrarySyncObserver(
             paused: editorRequest != nil || templateCopyRequest != nil || promptPendingDeletionID != nil
         ))
+        #endif
         .onChange(of: prompts.map(\.id)) { _, ids in
             if let id = promptPendingDeletionID, !ids.contains(id) { promptPendingDeletionID = nil }
             if let id = templateCopyRequest?.promptID, !ids.contains(id) { templateCopyRequest = nil }
@@ -338,12 +344,14 @@ struct MainView: View {
             Text(actionErrorMessage ?? "An unknown error occurred.")
         }
         .onAppear {
+            #if !(DEBUG && PROMPTDOCK_CLOUD_DIRECT && PD_SIX_DEMO)
             ensureCategories()
+            WidgetSnapshotService.refresh(from: prompts)
+            #endif
             viewModel.reconcileSelection(
                 in: prompts,
                 locale: selectedLanguage.locale
             )
-            WidgetSnapshotService.refresh(from: prompts)
         }
         .onChange(of: viewModel.selectedSection) {
             viewModel.reconcileSelection(
@@ -357,9 +365,11 @@ struct MainView: View {
                 locale: selectedLanguage.locale
             )
         }
+        #if !(DEBUG && PROMPTDOCK_CLOUD_DIRECT && PD_SIX_DEMO)
         .onChange(of: widgetSnapshotRevision) {
             WidgetSnapshotService.refresh(from: prompts)
         }
+        #endif
         .onChange(of: viewModel.searchText) { oldValue, newValue in
             let oldQuery = oldValue.trimmingCharacters(
                 in: .whitespacesAndNewlines
@@ -525,7 +535,11 @@ struct MainView: View {
     }
 
     private func requestDeletion(of prompt: Prompt) {
+        #if DEBUG && PROMPTDOCK_CLOUD_DIRECT && PD_SIX_DEMO
+        actionErrorMessage = "Deletion is unavailable in the offline demo."
+        #else
         promptPendingDeletionID = prompt.id
+        #endif
     }
 
     private func ensureCategories() {
@@ -581,6 +595,12 @@ struct MainView: View {
                 in: modelContext
             )
 
+            #if DEBUG && PROMPTDOCK_CLOUD_DIRECT && PD_SIX_DEMO
+            for rule in try modelContext.fetch(FetchDescriptor<SmartCollection>()) where rule.category == previousName {
+                rule.category = renamedName
+            }
+            try modelContext.save()
+            #endif
             if case .category(let selectedName) = viewModel.selectedSection,
                selectedName.localizedCaseInsensitiveCompare(previousName)
                 == .orderedSame {
@@ -590,6 +610,9 @@ struct MainView: View {
     }
 
     private func deleteCategory(_ category: PromptCategory) {
+        #if DEBUG && PROMPTDOCK_CLOUD_DIRECT && PD_SIX_DEMO
+        actionErrorMessage = "Deletion is unavailable in the offline demo."
+        #else
         let deletedName = category.name
 
         performAction {
@@ -608,6 +631,7 @@ struct MainView: View {
                 } ?? .all
             }
         }
+        #endif
     }
 
     private func toggleFavorite(for prompt: Prompt) {

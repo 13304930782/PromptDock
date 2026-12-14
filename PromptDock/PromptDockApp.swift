@@ -2,6 +2,32 @@ import AppKit
 import SwiftUI
 import SwiftData
 
+#if DEBUG && PROMPTDOCK_CLOUD_DIRECT && PD_SIX_DEMO
+@main
+@MainActor
+struct PromptDockApp: App {
+    static let demoDefaults = UserDefaults(suiteName: "PromptDock.OfflineSixDemo")!
+    @AppStorage(AppLanguage.storageKey, store: PromptDockApp.demoDefaults)
+    private var language = AppLanguage.system.rawValue
+
+    var body: some Scene {
+        WindowGroup("PromptDock — Offline Demo", id: "main") {
+            MainView()
+                .modelContainer(SixDemo.shared.container)
+                .environment(\.locale, (AppLanguage(rawValue: language) ?? .system).locale)
+                .task { SixDemo.shared.start() }
+        }
+        .defaultSize(width: 1_080, height: 720)
+        .commands { PromptCommands() }
+        .defaultAppStorage(Self.demoDefaults)
+
+        Window("Template Variables Guide", id: "template-guide") {
+            TemplateGuideView()
+        }
+        .defaultAppStorage(Self.demoDefaults)
+    }
+}
+#else
 private final class PromptDockAppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldSaveSecureApplicationState(
         _ app: NSApplication
@@ -141,3 +167,4 @@ private struct BootstrapSettingsView: View {
         }
     }
 }
+#endif
