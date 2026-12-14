@@ -3,3 +3,5 @@
 /*.plist
 /*.entitlements
 /PDProbe.xcodeproj/
+
+/MacPair/pair-*/

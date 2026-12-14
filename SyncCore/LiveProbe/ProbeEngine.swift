@@ -46,7 +46,36 @@ final class ProbeEngine: NSObject, ObservableObject {
     private var ready = false
     private var fetching = false
 
-    func start(container: CKContainer, run: String, folder: URL) async throws {
+    #if PD_MAC_PAIR
+    private var received: Step?
+    private var confirmed: Step?
+    func completePhase(_ phase: Int) async throws -> String {
+        guard let sync = engine, ready, !pending else { throw Failure.unavailable }
+        let target: Step
+        let proof: String
+        switch phase {
+        case 1 where snapshot.step == .empty && received == nil:
+            target = .created; proof = "甲新增三种水果，云端确认"
+        case 2 where snapshot.step == .created && received == .created:
+            target = .edited; proof = "乙收到三种水果，改为五种并获云端确认"
+        case 3 where snapshot.step == .edited && received == .edited:
+            target = .removed; proof = "甲重开收到五种水果，删除并获云端确认"
+        case 4 where snapshot.step == .removed && received == .removed && deleted && value == nil:
+            return "乙重开收到明确删除事件，示例消失"
+        default:
+            status = "本轮未收到预期内容或删除事件"; throw Failure.unavailable
+        }
+        enqueue(target)
+        guard pending, engine === sync else { throw Failure.unavailable }
+        try await sync.sendChanges(.init(scope: .zoneIDs([snapshot.zoneID])))
+        guard engine === sync, confirmed == target, !pending, snapshot.step == target else {
+            status = "缺少本条服务器成功回执：" + status; throw Failure.unavailable
+        }
+        return proof
+    }
+    #endif
+
+    func start(container: CKContainer, run: String, folder: URL, phase: Int = 0) async throws {
         guard file == nil, !run.isEmpty else { throw Failure.unavailable }
         status = "正在准备独立测试区"
         let key = SHA256.hash(data: Data(run.utf8)).map { String(format: "%02x", $0) }.joined()
@@ -69,15 +98,32 @@ final class ProbeEngine: NSObject, ObservableObject {
         do {
             var configuration = CKSyncEngine.Configuration(database: container.privateCloudDatabase,
                 stateSerialization: snapshot.serialization, delegate: self)
+            #if PD_MAC_PAIR
+            let expected: Step = phase == 3 ? .created : (phase == 4 ? .edited : .empty)
+            guard snapshot.step == expected, !pending,
+                  phase < 3 || (snapshot.serialization != nil && snapshot.zoneReady) else {
+                status = "重开进度不匹配或缺少同步游标"; throw Failure.unavailable
+            }
+            configuration.automaticallySync = false
+            #else
             configuration.subscriptionID = name
             configuration.automaticallySync = true
+            #endif
             let sync = CKSyncEngine(configuration)
             engine = sync
 
+            #if PD_MAC_PAIR
+            guard sync.state.pendingDatabaseChanges.isEmpty else {
+                status = "有未完成的区域操作，已停止"; throw Failure.unavailable
+            }
+            #endif
             // A crash may separate local persistence from the engine's stateUpdate.
             let stale = sync.state.pendingRecordZoneChanges.filter { !pending || $0 != snapshot.change }
             sync.state.remove(pendingRecordZoneChanges: stale)
             if pending { sync.state.add(pendingRecordZoneChanges: [snapshot.change]) }
+            #if PD_MAC_PAIR
+            if phase == 2 { snapshot.zoneReady = true } // join only; never recreate a missing zone
+            #endif
             if !snapshot.zoneReady {
                 let zone = CKRecordZone(zoneID: snapshot.zoneID)
                 sync.state.add(pendingDatabaseChanges: [.saveZone(zone)])
@@ -89,12 +135,15 @@ final class ProbeEngine: NSObject, ObservableObject {
                 try await sync.fetchChanges(.init(scope: .zoneIDs([snapshot.zoneID])))
             } catch let error as CKError where engine === sync {
                 failed(error)
+                #if PD_MAC_PAIR
+                throw error
+                #endif
             }
             guard engine === sync else { throw Failure.unavailable }
             ready = true
         } catch {
-            if engine != nil { stop("启动失败，请检查网络、签名和本地状态") }
-            throw Failure.unavailable
+            if engine != nil { stop("启动失败：" + status) }
+            throw error
         }
     }
 
@@ -221,6 +270,13 @@ extension ProbeEngine: CKSyncEngineDelegate {
                 failed(error)
             }
         case .fetchedRecordZoneChanges(let changes):
+            #if PD_MAC_PAIR
+            // Only this event proves actual receipt, not a local snapshot or save conflict.
+            if changes.deletions.contains(where: { $0.recordID == id }) { received = .removed }
+            else if let change = changes.modifications.first(where: { $0.record.recordID == id }) {
+                received = (change.record["marker"] as? String) == "A" ? .created : .edited
+            }
+            #endif
             if changes.deletions.contains(where: { $0.recordID == id }) {
                 accept(.removed, record: nil, sent: false)
             } else if let change = changes.modifications.first(where: { $0.record.recordID == id }) {
@@ -257,6 +313,9 @@ extension ProbeEngine: CKSyncEngineDelegate {
 
     private func accept(_ step: Step, record: CKRecord?, sent: Bool) {
         guard step.rawValue > snapshot.step.rawValue || (step == snapshot.step && pending) else { return }
+        #if PD_MAC_PAIR
+        if sent { confirmed = step }
+        #endif
         let previous = snapshot.change
         snapshot.step = step
         snapshot.pending = false
