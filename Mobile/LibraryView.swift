@@ -1,0 +1,210 @@
+import SwiftData
+import SwiftUI
+import UIKit
+
+struct LibraryView: View {
+    @Query(sort: \Prompt.updatedDate, order: .reverse) private var prompts: [Prompt]
+    @Query(sort: \PromptCategory.sortOrder) private var categories: [PromptCategory]
+    @Query(sort: \PromptTag.name) private var tags: [PromptTag]
+    @Query(sort: \SmartCollection.name) private var collections: [SmartCollection]
+    @State private var scope = 0
+    @State private var category: UUID?
+    @State private var tag: UUID?
+    @State private var collection: UUID?
+    @AppStorage("sortByTitle") private var byTitle = false
+    @AppStorage("recentIDs") private var recentIDs = ""
+    @AppStorage(AppLanguage.storageKey) private var localeChoice = AppLanguage.system
+    @State private var query = ""
+    @State private var create = false
+    @State private var importer = false
+    @State private var settings = false
+    @State private var filling: Prompt?
+    @State private var path: [UUID] = []
+    @State private var copied: UUID?
+    @State private var noticeTask: Task<Void, Never>?
+    @State private var failed = false
+    @FocusState private var searching: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var search: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var recent: [UUID] { recentIDs.split(separator: ",").compactMap { UUID(uuidString: String($0)) } }
+    private var selectedCategory: PromptCategory? { categories.first { $0.id == category } }
+    private var selectedTag: PromptTag? { tags.first { $0.id == tag } }
+    private var selectedRule: SmartCollection? { collections.first { $0.id == collection } }
+    private var filtered: Bool { selectedCategory != nil || selectedTag != nil || selectedRule != nil }
+    private var results: [Prompt] {
+        let recents = recent
+        let category = selectedCategory?.name, tag = selectedTag, rule = selectedRule
+        var list = prompts.filter { prompt in
+            if scope == 1 && !prompt.isFavorite { return false }
+            if scope == 2 && !recents.contains(prompt.id) { return false }
+            if let category, prompt.category != category { return false }
+            if let tag, !tag.promptIDs.contains(prompt.id) { return false }
+            if let rule, !Phase1Service.matches(prompt, collection: rule, tags: tags) { return false }
+            return true
+        }
+        if !search.isEmpty { list = PromptSearchService.results(in: list, query: search, locale: localeChoice.locale) }
+        if scope == 2 { list.sort { (recents.firstIndex(of: $0.id) ?? .max) < (recents.firstIndex(of: $1.id) ?? .max) } }
+        else if byTitle { list.sort { $0.title.localizedStandardCompare($1.title) == .orderedAscending } }
+        return list
+    }
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            VStack(spacing: 0) {
+                if !prompts.isEmpty { controls }
+                content
+            }
+            .navigationTitle(tr("资料库", "Library"))
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) { filterMenu }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { settings = true } label: { Label(tr("设置", "Settings"), systemImage: "gearshape") }
+                }
+            }
+            .safeAreaInset(edge: .bottom) { if !prompts.isEmpty { dock } }
+            .navigationDestination(for: UUID.self) { id in
+                if let prompt = prompts.first(where: { $0.id == id }) {
+                    PromptDetail(prompt: prompt) { use(prompt) }
+                }
+            }
+        }
+        .sheet(isPresented: $create) { PromptEditor(prompt: nil) }
+        .sheet(item: $filling) { prompt in TemplateFill(prompt: prompt) { copy($0, id: prompt.id) } }
+        .sheet(isPresented: $settings) { LibrarySettings() }
+        .sheet(isPresented: $importer) {
+            NavigationStack {
+                LibraryBackupView(openImporter: true).toolbar {
+                    ToolbarItem(placement: .confirmationAction) { Button(tr("完成", "Done")) { importer = false } }
+                }
+            }
+        }
+        .overlay(alignment: .top) {
+            if copied != nil {
+                Label(tr("已复制到剪贴板", "Copied to clipboard"), systemImage: "checkmark.circle")
+                    .font(.subheadline.weight(.semibold)).padding(.horizontal, 18).padding(.vertical, 12)
+                    .background(.regularMaterial, in: Capsule()).shadow(color: .black.opacity(0.1), radius: 6, y: 3)
+                    .padding(.top, 6).allowsHitTesting(false).transition(.opacity)
+            }
+        }
+        .alert(tr("未能复制到剪贴板。请重试。", "Couldn’t copy to the clipboard. Try again."), isPresented: $failed) {}
+        .onChange(of: prompts.map(\.id)) { old, new in
+            if new.isEmpty || old.isEmpty { reset(); scope = 0; query = "" }
+            let valid = Set(new)
+            recentIDs = recent.filter(valid.contains).map(\.uuidString).joined(separator: ",")
+        }
+    }
+
+    private var controls: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Picker(tr("资料库", "Library"), selection: $scope) {
+                Text(tr("全部", "All")).tag(0)
+                Text(tr("收藏", "Favorites")).tag(1)
+                Text(tr("最近复制", "Recently Copied")).tag(2)
+            }.pickerStyle(.segmented)
+            if filtered {
+                Button(action: reset) {
+                    Label([selectedCategory.map { categoryName($0.name) }, selectedTag?.name, selectedRule?.name].compactMap { $0 }.joined(separator: " · "), systemImage: "xmark.circle.fill").font(.subheadline).lineLimit(2)
+                }.accessibilityHint(tr("清除筛选", "Clear Filters"))
+            }
+        }.padding(.horizontal, 18).padding(.vertical, 10)
+    }
+    private func reset() { category = nil; tag = nil; collection = nil }
+    private var filterMenu: some View {
+        Menu {
+            Picker(tr("分类", "Categories"), selection: $category) {
+                Text(tr("全部", "All")).tag(nil as UUID?)
+                ForEach(categories) { Text(categoryName($0.name)).tag(Optional($0.id)) }
+            }.pickerStyle(.menu)
+            if !tags.isEmpty {
+                Picker(tr("标签", "Tags"), selection: $tag) {
+                    Text(tr("全部", "All")).tag(nil as UUID?)
+                    ForEach(tags) { Text($0.name).tag(Optional($0.id)) }
+                }.pickerStyle(.menu)
+            }
+            if !collections.isEmpty {
+                Picker(tr("智能集合", "Smart Collections"), selection: $collection) {
+                    Text(tr("全部", "All")).tag(nil as UUID?)
+                    ForEach(collections) { Text($0.name).tag(Optional($0.id)) }
+                }.pickerStyle(.menu)
+            }
+            if filtered { Button(tr("清除筛选", "Clear Filters"), action: reset) }
+            if scope != 2 {
+                Section(tr("排序", "Sort")) {
+                    Picker(tr("排序", "Sort"), selection: $byTitle) {
+                        Text(tr("最近更新", "Last Updated")).tag(false)
+                        Text(tr("标题", "Title")).tag(true)
+                    }.pickerStyle(.inline)
+                }
+            }
+        } label: {
+            Label(tr("筛选", "Filter"), systemImage: filtered ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+        }
+    }
+    @ViewBuilder private var content: some View {
+        let list = results
+        if prompts.isEmpty {
+            ScrollView {
+                VStack(spacing: 14) {
+                    Image(systemName: "rectangle.on.rectangle.angled").font(.system(size: 56, weight: .medium)).foregroundStyle(.blue).padding(.bottom, 10).accessibilityHidden(true)
+                    Text(tr("暂无提示词", "No Prompts")).font(.title2.bold())
+                    Text(tr("新建一条提示词，或导入 Mac 上的 PromptDock 备份。", "Create a prompt or import a PromptDock backup from your Mac."))
+                        .foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 285)
+                    Button { create = true } label: { Label(tr("新建提示词", "New Prompt"), systemImage: "plus").fontWeight(.semibold).padding(.horizontal, 12) }
+                        .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.large).padding(.top, 12)
+                    Button(tr("导入备份", "Import Backup")) { importer = true }.frame(minHeight: 44)
+                }.padding(.horizontal, 24).padding(.vertical, 28).frame(maxWidth: .infinity).containerRelativeFrame(.vertical) { height, _ in max(380, height * 0.91) }
+            }.scrollBounceBehavior(.basedOnSize)
+        } else if list.isEmpty {
+            ContentUnavailableView {
+                Image(systemName: search.isEmpty ? (scope == 1 ? "star" : "tray") : "magnifyingglass")
+            } description: {
+                Text(emptyMessage)
+            } actions: {
+                if filtered || !search.isEmpty { Button(tr("清除筛选", "Clear Filters")) { reset(); query = "" } }
+            }
+        } else {
+            List(list) { prompt in
+                LibraryRow(prompt: prompt, category: categories.first { $0.name == prompt.category }, term: search, didCopy: copied == prompt.id, view: { searching = false; path.append(prompt.id) }, use: { use(prompt) })
+                    .listRowInsets(EdgeInsets(top: 15, leading: 20, bottom: 15, trailing: 14))
+            }.listStyle(.plain).scrollDismissesKeyboard(.interactively)
+        }
+    }
+    private var emptyMessage: String {
+        if !search.isEmpty { return tr("没有匹配的提示词。试试标题、分类或正文里的词。", "No matching prompts. Try a title, category, or a word from the prompt.") }
+        if filtered { return tr("没有符合筛选条件的提示词。", "No prompts match these filters.") }
+        return scope == 1 ? tr("还没有收藏的提示词。", "No favorites yet.") : tr("复制过的提示词会出现在这里。", "Prompts you copy will appear here.")
+    }
+    private var dock: some View {
+        HStack(spacing: 12) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                TextField(tr("搜索提示词", "Search Prompts"), text: $query).focused($searching).submitLabel(.search).autocorrectionDisabled()
+                if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }.accessibilityLabel(tr("清除", "Clear")) }
+            }.padding(.horizontal, 16).frame(minHeight: 48).background(Color(uiColor: .secondarySystemGroupedBackground), in: Capsule()).overlay(Capsule().stroke(.quaternary))
+            if searching { Button(tr("完成", "Done")) { searching = false }.frame(minHeight: 44) }
+            else {
+                Button { create = true } label: { Image(systemName: "plus").font(.title2.weight(.medium)).frame(width: 50, height: 50).foregroundStyle(.white).background(.blue, in: Circle()) }
+                    .accessibilityLabel(tr("新建提示词", "New Prompt"))
+            }
+        }.padding(.horizontal, 18).padding(.vertical, 10).background(.bar)
+    }
+    private func use(_ p: Prompt) {
+        searching = false
+        if PromptTemplate(p.content).hasVariables { filling = p }
+        else { _ = copy(p.content, id: p.id) }
+    }
+    private func copy(_ text: String, id: UUID) -> Bool {
+        let board = UIPasteboard.general, before = UIPasteboard.general.changeCount
+        board.string = text
+        guard board.changeCount != before else { failed = true; return false }
+        recentIDs = ([id] + recent.filter { $0 != id }.prefix(49)).map(\.uuidString).joined(separator: ",")
+        noticeTask?.cancel()
+        copied = id
+        UIAccessibility.post(notification: .announcement, argument: tr("已复制到剪贴板", "Copied to clipboard"))
+        noticeTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.65))
+            if !Task.isCancelled { withAnimation { copied = nil } }
+        }
+        return true
+    }
+}
