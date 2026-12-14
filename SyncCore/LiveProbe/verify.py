@@ -60,7 +60,11 @@ def check_entitlements(ent, bundle, profile=False):
         for key in keys:
             if key in ent:
                 check(ent[key] == expected, key)
-    check(contains(ent.get(SERVICES), 'CloudKit') or (profile and contains(ent.get(SERVICES), '*')), SERVICES)
+    services = ent.get(SERVICES)
+    # Developer profiles can authorize services with a scalar wildcard;
+    # never allow a wildcard or missing CloudKit in the actual signature.
+    wildcard = services == '*' or contains(services, '*')
+    check((profile and wildcard) or (not wildcard and contains(services, 'CloudKit')), SERVICES)
     ids = ent.get(CLOUD_IDS)
     check(contains(ids, CONTAINER) if profile else ids == [CONTAINER], CLOUD_IDS)
     environment = ent.get(CLOUD_ENV)
@@ -81,7 +85,12 @@ def check_profile(path, bundle):
     require(isinstance(expires, datetime.datetime) and
             expires > datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None),
             'missing or expired profile validity')
-    check_entitlements(profile.get('Entitlements'), bundle, profile=True)
+    ent = profile.get('Entitlements') or {}
+    services = ent.get(SERVICES)
+    kind = ('字符串通配' if services == '*' else '数组通配' if contains(services, '*') else
+            '明确允许 CloudKit' if contains(services, 'CloudKit') else '缺失' if services is None else '其他类型')
+    print(('Mac' if bundle == MAC_ID else 'iPhone') + ' 描述文件服务授权：' + kind)
+    check_entitlements(ent, bundle, profile=True)
 
 
 def verify(app, bundle):
@@ -105,8 +114,6 @@ def verify(app, bundle):
             'invalid executable name')
     executable = (root / 'MacOS' if mac else root) / name
     require(executable.is_file() and not executable.is_symlink(), 'missing executable')
-    check_profile(root / ('embedded.provisionprofile' if mac else 'embedded.mobileprovision'),
-                  bundle)
 
     # codesign display otherwise reports only the host-preferred slice.
     arches = capture('cannot read architectures', '/usr/bin/lipo', '-archs',
@@ -118,6 +125,8 @@ def verify(app, bundle):
         check_entitlements(plistlib.loads(data), bundle)
     run = info.get('PDRun')
     require(isinstance(run,str) and len(run) == 32 and uuid.UUID(run).hex == run, 'missing probe identifier')
+    print(('Mac' if mac else 'iPhone') + ' 实际签名：CloudKit、指定容器、开发环境、开发推送均匹配')
+    check_profile(root / ('embedded.provisionprofile' if mac else 'embedded.mobileprovision'), bundle)
     return run, hashlib.sha256(executable.read_bytes()).hexdigest()[:8]
 
 
@@ -131,14 +140,21 @@ def main():
     codes = {}
     for label, app, bundle in [('iPhone', args.iphone, PHONE_ID), ('Mac', args.mac, MAC_ID)]:
         try:
+            if not app.exists():
+                print(label + ' 没有现成应用，未检查')
+                continue
             codes[label] = verify(app, bundle)
+            print(label + ' 描述文件核验通过')
         except Rejected as error:
             print(f'{label} preflight failed: {error}', file=sys.stderr)
-            return 1
+            continue
         except Exception:
             # File, plist and process errors can embed sensitive input.
             print(f'{label} preflight failed: unreadable input or tool error', file=sys.stderr)
-            return 1
+            continue
+    if len(codes) != 2:
+        print('两端未全部通过，不生成校验码。')
+        return 1
     if codes['iPhone'][0] != codes['Mac'][0]:
         print('Different probe runs; stop.', file=sys.stderr)
         return 1
