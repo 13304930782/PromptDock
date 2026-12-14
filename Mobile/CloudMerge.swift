@@ -43,6 +43,26 @@ struct CloudLibrary: Codable, Equatable {
         return result
     }
 
+    // Build 2 could checkpoint an untouched installation. A library that was
+    // emptied by deleting user content is NOT a fresh install.
+    @MainActor var isUntouchedSeed: Bool {
+        guard deleted.isEmpty, deletedPromptHashes == nil, copySources.isEmpty,
+              library.formatVersion == PromptDockBackup.currentFormatVersion,
+              library.prompts.isEmpty, library.versions.isEmpty, library.tags.isEmpty,
+              library.smartCollections.isEmpty, library.variableDefinitions.isEmpty else { return false }
+        if library.categories.isEmpty { return true }
+        let defaults = CategoryService.defaultCategories
+        guard library.categories.count == defaults.count,
+              Set(library.categories.map(\.id)).count == defaults.count else { return false }
+        let ordered = library.categories.sorted { $0.sortOrder < $1.sortOrder }
+        return ordered.enumerated().allSatisfy { index, category in
+            let seed = defaults[index]
+            return category.isBuiltIn && category.name == seed.name && category.sortOrder == index &&
+                category.systemImage == seed.systemImage && category.iconKind == .sfSymbol &&
+                category.iconEmoji == nil && category.iconImageData == nil
+        }
+    }
+
     func sameContent(as other: CloudLibrary) -> Bool {
         guard deleted == other.deleted, deletedPromptHashes == other.deletedPromptHashes,
               copySources == other.copySources else { return false }

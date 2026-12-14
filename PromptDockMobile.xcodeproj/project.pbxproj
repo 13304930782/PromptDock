@@ -308,7 +308,14 @@
 			isa = PBXProject;
 			attributes = {
 		BuildIndependentTargetsInParallel = 1;
-		TargetAttributes = { 9CEFDE43F9BED1C1AF34A10D = { TestTargetID = D962E56386A8B7907F91B51A; }; };
+		TargetAttributes = {
+            D962E56386A8B7907F91B51A = {
+                DevelopmentTeam = DRTX2F64JT;
+                ProvisioningStyle = Automatic;
+                SystemCapabilities = { com.apple.iCloud = { enabled = 1; }; };
+            };
+            9CEFDE43F9BED1C1AF34A10D = { TestTargetID = D962E56386A8B7907F91B51A; };
+        };
 	};
 			buildConfigurationList = FBD3510CED826C9DAA696E48 /* project configurations */;
 			developmentRegion = en;
@@ -424,7 +431,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 		CODE_SIGN_STYLE = Automatic;
-		CURRENT_PROJECT_VERSION = 2;
+		DEVELOPMENT_TEAM = DRTX2F64JT;
+		CURRENT_PROJECT_VERSION = 3;
 		GENERATE_INFOPLIST_FILE = YES;
 		MARKETING_VERSION = 1.0;
 		PRODUCT_NAME = "$(TARGET_NAME)";
@@ -447,7 +455,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 		CODE_SIGN_STYLE = Automatic;
-		CURRENT_PROJECT_VERSION = 2;
+		DEVELOPMENT_TEAM = DRTX2F64JT;
+		CURRENT_PROJECT_VERSION = 3;
 		GENERATE_INFOPLIST_FILE = YES;
 		MARKETING_VERSION = 1.0;
 		PRODUCT_NAME = "$(TARGET_NAME)";
@@ -470,7 +479,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 		CODE_SIGN_STYLE = Automatic;
-		CURRENT_PROJECT_VERSION = 2;
+		DEVELOPMENT_TEAM = DRTX2F64JT;
+		CURRENT_PROJECT_VERSION = 3;
 		GENERATE_INFOPLIST_FILE = YES;
 		MARKETING_VERSION = 1.0;
 		PRODUCT_NAME = "$(TARGET_NAME)";
@@ -485,7 +495,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 		CODE_SIGN_STYLE = Automatic;
-		CURRENT_PROJECT_VERSION = 2;
+		DEVELOPMENT_TEAM = DRTX2F64JT;
+		CURRENT_PROJECT_VERSION = 3;
 		GENERATE_INFOPLIST_FILE = YES;
 		MARKETING_VERSION = 1.0;
 		PRODUCT_NAME = "$(TARGET_NAME)";

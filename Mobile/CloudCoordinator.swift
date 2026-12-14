@@ -23,11 +23,13 @@ extension CloudTransport: LibraryTransport {}
     private var generation = UUID()
     private var manual: Task<Void, Never>?
     private let preference = "cloudSync.optIn.v1"
-    private enum Failure: Error { case changedAccount, changedStore, backup, absentRecord }
+    private enum Failure: Error { case changedAccount, changedStore, backup, absentRecord, unconfirmedWrite }
     private struct State: Codable {
         var owner: String
         var baseline: CloudLibrary?
         var pending: [UUID: PromptDockBackup.PromptRecord]? = nil
+        // A candidate is not a baseline. Use only after an exact subsequent read.
+        var candidate: CloudLibrary? = nil
     }
     private var checkpoint: URL { directory.appendingPathComponent("PrivateSync-v1.json") }
 
@@ -145,18 +147,38 @@ extension CloudTransport: LibraryTransport {}
             let cloud = factory()
             let owner = try await cloud.account()
             try verify(token)
-            let previous = try state(for: owner)
+            var previous = try state(for: owner)
             defaults.set(true, forKey: preference)
             let (remote, record) = try await cloud.read(account: owner)
             try verify(token)
-            guard remote != nil || previous.baseline == nil else { throw Failure.absentRecord }
+            if let remote, let sent = previous.candidate, sent.sameContent(as: remote) {
+                // Every row was already local when we submitted this revision.
+                // Preserve edits/deletions made between an uncertain save and retry.
+                previous.baseline = remote
+            }
+            if remote == nil, let history = previous.baseline {
+                // Only an untouched Build 2 factory seed may start over. No reset
+                // for deletions, pending edits, unknown history, or a failed read.
+                // Always use create-if-absent, never overwrite a concurrent insert.
+                guard record == nil, previous.pending == nil, previous.candidate == nil, history.isUntouchedSeed else {
+                    throw Failure.absentRecord
+                }
+                previous.baseline = nil
+            }
             guard !context.hasChanges else { throw Failure.changedStore }
             let local = try BackupService.makeBackup(in: context)
+            // A fresh install seeds built-in categories. These are not proof that a
+            // cloud record exists. Never use this shortcut for an established library.
+            if remote == nil, previous.baseline == nil, previous.pending?.isEmpty != false,
+               CloudLibrary(library: local).isUntouchedSeed {
+                message = cloudText("等待第一条提示词", "Waiting for your first prompt")
+                return
+            }
             let merged = try CloudLibrary.merge(base: previous.baseline, local: local, remote: remote, pending: previous.pending ?? [:])
             let desired = try merged.materialized(over: local)
             try BackupService.validate(desired)
             let apply = !identical(desired, local)
-            if apply { try backup(local, initial: false) }
+            if apply || remote == nil { try backup(local, initial: false) }
             if remote?.sameContent(as: merged) != true {
                 // A cancelled or timed-out write can still have reached Apple. Journal only
                 // new local IDs, not remote-only rows which have not been applied yet.
@@ -169,9 +191,19 @@ extension CloudTransport: LibraryTransport {}
                     pending[row.id] = row
                 }
                 journal.pending = pending
+                // A merge requiring local changes may contain unconsumed remote rows;
+                // never infer deletions from their absence on this device.
+                journal.candidate = apply ? nil : merged
                 try JSONEncoder().encode(journal).write(to: checkpoint, options: .atomic)
                 try verify(token)
                 try await cloud.write(merged, replacing: record, account: owner)
+                try verify(token)
+                // Don't advance the checkpoint or touch local rows based only on
+                // operation completion. Re-fetch the same account's exact record ID.
+                let (confirmed, confirmation) = try await cloud.read(account: owner)
+                try verify(token)
+                guard confirmation != nil, let confirmed else { throw Failure.unconfirmedWrite }
+                guard confirmed.sameContent(as: merged) else { throw CKError(.serverRecordChanged) }
             }
             try verify(token)
             let current = try await cloud.account()
@@ -198,6 +230,8 @@ extension CloudTransport: LibraryTransport {}
             failed = true
             if case Failure.changedStore = error {
                 message = cloudText("资料有新改动，将重新核对。", "New changes detected. Will check again.")
+            } else if case Failure.unconfirmedWrite = error {
+                message = cloudText("未确认上传，已保留本机内容。", "Upload not confirmed. Local content kept.")
             } else if case Failure.absentRecord = error {
                 message = cloudText("未找到原有云端资料，已暂停写入。", "Original iCloud library missing. Writes paused.")
             } else if let ck = error as? CKError, ck.code == .serverRecordChanged {

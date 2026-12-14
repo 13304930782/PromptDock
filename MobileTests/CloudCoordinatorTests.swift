@@ -12,6 +12,8 @@ final class CloudCoordinatorTests: XCTestCase {
         var reads: [String] = []
         var writes: [String] = []
         var offline = false
+        var hideRecord = false
+        var acknowledgeWithoutSaving = false
         var beforeWrite: (() throws -> Void)?
         var duringRead: (() -> Void)?
         private var library: CloudLibrary?
@@ -23,6 +25,7 @@ final class CloudCoordinatorTests: XCTestCase {
         func read(account: String) async throws -> (CloudLibrary?, CKRecord?) {
             reads.append(account)
             if offline { throw URLError(.notConnectedToInternet) }
+            if hideRecord { return (nil, nil) }
             let result = (library, record)
             if let duringRead {
                 duringRead()
@@ -36,6 +39,7 @@ final class CloudCoordinatorTests: XCTestCase {
             writes.append(account)
             XCTAssertTrue(record === self.record)
             try beforeWrite?()
+            if acknowledgeWithoutSaving { return }
             self.library = try JSONDecoder().decode(CloudLibrary.self, from: JSONEncoder().encode(library))
             self.record = CKRecord(recordType: "PDLibrary")
         }
@@ -48,6 +52,24 @@ final class CloudCoordinatorTests: XCTestCase {
         let directory: URL
         let defaults: UserDefaults
         var context: ModelContext { container.mainContext }
+
+        private struct Checkpoint: Codable {
+            let owner: String
+            let baseline: CloudLibrary?
+        }
+
+        private var checkpoint: URL { directory.appendingPathComponent("PrivateSync-v1.json") }
+
+        func baseline() throws -> CloudLibrary? {
+            try JSONDecoder().decode(Checkpoint.self, from: Data(contentsOf: checkpoint)).baseline
+        }
+
+        func installLegacyCheckpoint(_ baseline: CloudLibrary) throws {
+            let state = Checkpoint(owner: "original", baseline: baseline)
+            try JSONEncoder().encode(state).write(to: checkpoint)
+            defaults.set("original", forKey: "cloudSync.boundOwner")
+            defaults.set(true, forKey: "cloudSync.optIn.v1")
+        }
 
         func optIn() async throws {
             XCTAssertFalse(sync.enabled)
@@ -101,6 +123,154 @@ final class CloudCoordinatorTests: XCTestCase {
         return Device(container: container, sync: sync, directory: directory, defaults: defaults)
     }
 
+    func testEmptyOptInWaitsForFirstPromptBeforePublishingToMac() async throws {
+        for stockCategories in [false, true] {
+            let cloud = Cloud()
+            let phone = try device(cloud)
+            if stockCategories { try CategoryService.ensureCategories(for: [], in: phone.context) }
+            try await phone.optIn()
+            XCTAssertFalse(phone.sync.failed)
+            XCTAssertEqual(cloud.reads.count, 1)
+            XCTAssertTrue(cloud.writes.isEmpty)
+            XCTAssertNil(try phone.baseline())
+
+            let id = try phone.seed().id
+            await phone.sync.run(phone.context)
+            XCTAssertFalse(phone.sync.failed)
+            XCTAssertEqual(cloud.reads.count, 3)
+            XCTAssertEqual(cloud.writes, [cloud.owner])
+            XCTAssertEqual(try phone.baseline()?.library.prompts.map(\.id), [id])
+            let mac = try device(cloud)
+            try await mac.optIn()
+            XCTAssertEqual(try mac.savedPrompt().id, id)
+            XCTAssertEqual(cloud.writes, [cloud.owner])
+        }
+    }
+
+    func testAcknowledgedButMissingUploadDoesNotEstablishBaseline() async throws {
+        let cloud = Cloud()
+        cloud.acknowledgeWithoutSaving = true
+        try await checkFailedFirstWrite(cloud, expectedReads: 2)
+    }
+
+    func testThrownWriteDoesNotEstablishBaseline() async throws {
+        let cloud = Cloud()
+        cloud.beforeWrite = { throw URLError(.cannotConnectToHost) }
+        try await checkFailedFirstWrite(cloud, expectedReads: 1)
+    }
+
+    private func checkFailedFirstWrite(_ cloud: Cloud, expectedReads: Int) async throws {
+        let phone = try device(cloud)
+        let id = try phone.seed().id
+        try await phone.optIn()
+        XCTAssertTrue(phone.sync.failed)
+        XCTAssertEqual(cloud.reads.count, expectedReads)
+        XCTAssertEqual(cloud.writes.count, 1)
+        XCTAssertTrue(cloud.promptIDs.isEmpty)
+        XCTAssertNil(try phone.baseline())
+        XCTAssertEqual(try phone.savedPrompt().id, id)
+
+        cloud.acknowledgeWithoutSaving = false
+        cloud.beforeWrite = nil
+        let restarted = LibrarySync(defaults: phone.defaults, directory: phone.directory) { cloud }
+        await restarted.run(phone.context)
+        XCTAssertFalse(restarted.failed)
+        XCTAssertEqual(cloud.reads.count, expectedReads + 2)
+        XCTAssertEqual(cloud.writes.count, 2)
+        XCTAssertEqual(cloud.promptIDs, [id])
+        XCTAssertEqual(try phone.baseline()?.library.prompts.map(\.id), [id])
+    }
+
+    func testOfflineReadAfterConfirmationPreservesBaselineAndLocalEdit() async throws {
+        try await checkInterruptedRead(offline: true)
+    }
+
+    func testMissingConfirmedRecordPausesWritesUntilItReturns() async throws {
+        try await checkInterruptedRead(offline: false)
+    }
+
+    private func checkInterruptedRead(offline: Bool) async throws {
+        let cloud = Cloud()
+        let phone = try device(cloud)
+        let prompt = try phone.seed()
+        try await phone.optIn()
+        let confirmed = try XCTUnwrap(phone.baseline())
+        prompt.content = "Local edit"
+        prompt.updatedDate = prompt.updatedDate.addingTimeInterval(60)
+        try phone.context.save()
+        cloud.offline = offline
+        cloud.hideRecord = !offline
+        await phone.sync.run(phone.context)
+        XCTAssertTrue(phone.sync.failed)
+        XCTAssertTrue(phone.sync.enabled)
+        XCTAssertEqual(cloud.reads.count, 3)
+        XCTAssertEqual(cloud.writes.count, 1)
+        XCTAssertEqual(try phone.baseline(), confirmed)
+        XCTAssertEqual(try phone.savedPrompt().content, "Local edit")
+
+        cloud.offline = false
+        cloud.hideRecord = false
+        await phone.sync.run(phone.context)
+        XCTAssertFalse(phone.sync.failed)
+        XCTAssertEqual(cloud.reads.count, 5)
+        XCTAssertEqual(cloud.writes.count, 2)
+        let mac = try device(cloud)
+        try await mac.optIn()
+        XCTAssertEqual(try mac.savedPrompt().id, prompt.id)
+        XCTAssertEqual(try mac.savedPrompt().content, "Local edit")
+    }
+
+    func testLegacyEmptyBaselineAllowsFirstUploadAcrossRestart() async throws {
+        try await checkLegacyFirstUpload(stockCategories: false)
+        try await checkLegacyFirstUpload(stockCategories: true)
+    }
+
+    private func checkLegacyFirstUpload(stockCategories: Bool) async throws {
+        let cloud = Cloud()
+        let phone = try device(cloud)
+        if stockCategories { try CategoryService.ensureCategories(for: [], in: phone.context) }
+        let oldBackup = try BackupService.makeBackup(in: phone.context)
+        try phone.installLegacyCheckpoint(CloudLibrary(library: oldBackup))
+        let id = try phone.seed().id
+        for _ in 0..<2 {
+            let restarted = LibrarySync(defaults: phone.defaults, directory: phone.directory) { cloud }
+            XCTAssertTrue(restarted.enabled)
+            await restarted.run(phone.context)
+            XCTAssertFalse(restarted.failed)
+            XCTAssertEqual(cloud.writes.count, 1)
+            XCTAssertEqual(cloud.promptIDs, [id])
+            XCTAssertEqual(try phone.savedPrompt().id, id)
+            XCTAssertEqual(try phone.baseline()?.library.prompts.map(\.id), [id])
+        }
+        let mac = try device(cloud)
+        try await mac.optIn()
+        XCTAssertEqual(try mac.savedPrompt().id, id)
+    }
+
+    func testLegacyNonemptyOrTombstonedBaselineCannotRecreateMissingRecord() async throws {
+        let old = try device(Cloud())
+        let empty = try BackupService.makeBackup(in: old.context)
+        try old.seed()
+        let populated = CloudLibrary(library: try BackupService.makeBackup(in: old.context))
+        let deleted = try CloudLibrary.merge(base: populated, local: empty, remote: populated)
+        XCTAssertTrue(deleted.library.prompts.isEmpty)
+        XCTAssertTrue(deleted.library.categories.isEmpty)
+        XCTAssertFalse(deleted.sameContent(as: CloudLibrary(library: empty)))
+        for baseline in [populated, deleted] {
+            let cloud = Cloud()
+            let phone = try device(cloud)
+            try phone.installLegacyCheckpoint(baseline)
+            let id = try phone.seed().id
+            let restarted = LibrarySync(defaults: phone.defaults, directory: phone.directory) { cloud }
+            await restarted.run(phone.context)
+            XCTAssertTrue(restarted.failed)
+            XCTAssertEqual(cloud.reads.count, 1)
+            XCTAssertTrue(cloud.writes.isEmpty)
+            XCTAssertEqual(try phone.baseline(), baseline)
+            XCTAssertEqual(try phone.savedPrompt().id, id)
+        }
+    }
+
     func testOptInBacksUpBeforeUploadAndMacEditsReturnToPhone() async throws {
         let cloud = Cloud()
         let phone = try device(cloud)
@@ -119,6 +289,8 @@ final class CloudCoordinatorTests: XCTestCase {
         try await phone.optIn()
         cloud.beforeWrite = nil
         XCTAssertEqual(cloud.writes, [cloud.owner])
+        XCTAssertEqual(cloud.reads, [cloud.owner, cloud.owner])
+        XCTAssertEqual(try phone.baseline()?.library.prompts.map(\.id), [id])
         XCTAssertFalse(mac.sync.enabled)
         try await mac.optIn()
         XCTAssertEqual(try mac.savedPrompt().id, id)
@@ -199,7 +371,7 @@ final class CloudCoordinatorTests: XCTestCase {
         await restarted.run(phone.context)
         XCTAssertFalse(restarted.enabled)
         XCTAssertNotNil(restarted.message)
-        XCTAssertEqual(cloud.reads, ["original"])
+        XCTAssertEqual(cloud.reads, ["original", "original"])
         XCTAssertEqual(cloud.writes, ["original"])
         XCTAssertEqual(try phone.savedPrompt().content, "Private edit")
     }
