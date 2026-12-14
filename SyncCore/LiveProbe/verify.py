@@ -121,7 +121,7 @@ def verify(app, bundle):
     require(arches, 'missing executable architectures')
     for arch in arches:
         data = capture('cannot read signed entitlements', CODESIGN, '--display',
-                       '--arch', arch, '--entitlements', '-', app)
+                       '--arch', arch, '--entitlements', '-', '--xml', app)
         check_entitlements(plistlib.loads(data), bundle)
     run = info.get('PDRun')
     require(isinstance(run,str) and len(run) == 32 and uuid.UUID(run).hex == run, 'missing probe identifier')
