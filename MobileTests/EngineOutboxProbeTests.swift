@@ -34,6 +34,40 @@ final class EngineOutboxProbeTests: XCTestCase {
         return try XCTUnwrap(BackupService.makeBackup(in: context).prompts.first)
     }
 
+    func testRealEditorOfflineCreateEditReopenAndAcknowledge() throws {
+        let folder = try temporary()
+        let key: UUID
+        do {
+            let disk = try store(folder)
+            let c = disk.mainContext
+            _ = try Probe(c, scope: scope)
+            let first = try CloudEditorCommit.save(existing:nil, title:"Example", body:"Three", in:c)
+            key = first.id
+            try CloudEditorCommit.save(existing:first, title:"Edited", body:"Five", in:c)
+        }
+        let disk = try store(folder)
+        let c = disk.mainContext
+        let restored = try Probe(c, scope: scope)
+        let row = try XCTUnwrap(BackupService.makeBackup(in:c).prompts.first)
+        XCTAssertEqual(row.id, key)
+        XCTAssertEqual(row.content, "Five")
+        XCTAssertEqual(row.title, "Edited")
+        XCTAssertEqual(try c.fetch(FetchDescriptor<PromptVersion>()).map(\.content), ["Three"])
+        XCTAssertEqual(try restored.pending(c), [.saveRecord(restored.id(key))])
+        try restored.acknowledge(row, session:restored.generation)
+        XCTAssertTrue(try Probe(c, scope:scope).pending(c).isEmpty)
+    }
+
+    func testEditorRejectsDeletedTargetWithoutRecreatingIt() throws {
+        let disk = try store(temporary())
+        let c = disk.mainContext
+        let p = try CloudEditorCommit.save(existing:nil, title:"Sample", body:"A", in:c)
+        let id = p.id
+        c.delete(p); try c.save()
+        XCTAssertThrowsError(try CloudEditorCommit.save(promptID:id, title:"Draft", body:"B", category:"", selectedTags:[], categories:[], tags:[], in:c))
+        XCTAssertEqual(try c.fetchCount(FetchDescriptor<Prompt>()), 0)
+    }
+
     func testReopenAfterCommitBeforeEngineEnqueueAndLateAcknowledgment() throws {
         let folder = try temporary()
         let row: Row
