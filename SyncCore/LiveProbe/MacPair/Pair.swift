@@ -36,11 +36,13 @@ import Darwin
             guard fm.fileExists(atPath: folder.appendingPathComponent("probe.json").path) == (phase > 2) else { emit("STOP 本轮库状态不匹配"); exit(4) }
             try fm.createDirectory(at:folder,withIntermediateDirectories:true)
             var flags = URLResourceValues(); flags.isExcludedFromBackup = true; try folder.setResourceValues(flags)
-            try await engine.start(container:container,run:run,folder:folder,phase:phase)
+            try await engine.start(container:container,run:run,folder:folder,owner:user,phase:phase)
             let proof = try await engine.completePhase(phase)
             emit("OK \(phase) " + proof)
         } catch {
-            emit("STOP \(phase) \(engine.status) 错误编号 \((error as NSError).code)")
+            let ns = error as NSError
+            let domain = ns.domain == CKErrorDomain ? "CloudKit" : "other"
+            emit("STOP \(phase) \(engine.status) event=\(engine.accountEvent) stage=\(engine.operation) \(domain):\(ns.code)")
             exit(5)
         }
     }

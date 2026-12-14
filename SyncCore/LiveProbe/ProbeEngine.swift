@@ -4,6 +4,35 @@ import Combine
 import CryptoKit
 import Foundation
 
+// Only an initial, same-owner sign-in before startup completes may proceed.
+// Never carry a queue over an account boundary, including A -> B -> A.
+struct ProbeAccountGate {
+    enum Decision: String { case initial, signedOut, switched, mismatch, ambiguous, stopped }
+    private let owner: CKRecord.ID
+    private var permitsInitial: Bool
+    private(set) var stopped = false
+    init(owner: CKRecord.ID, fresh: Bool) {
+        self.owner = owner
+        self.permitsInitial = fresh
+    }
+    mutating func finishStartup() { permitsInitial = false }
+    mutating func inspect(_ change: CKSyncEngine.Event.AccountChange.ChangeType) -> Decision {
+        guard !stopped else { return .stopped }
+        stopped = true
+        switch change {
+        case .signIn(let user):
+            guard user == owner else { return .mismatch }
+            guard permitsInitial else { return .ambiguous }
+            permitsInitial = false
+            stopped = false
+            return .initial
+        case .signOut: return .signedOut
+        case .switchAccounts: return .switched
+        @unknown default: return .ambiguous
+        }
+    }
+}
+
 @MainActor
 final class ProbeEngine: NSObject, ObservableObject {
     @Published private(set) var status = "尚未启动"
@@ -45,6 +74,18 @@ final class ProbeEngine: NSObject, ObservableObject {
     private var engine: CKSyncEngine?
     private var ready = false
     private var fetching = false
+    private var accountGate: ProbeAccountGate?
+    private(set) var accountEvent = "none"
+    private(set) var operation = "open"
+    private var boundContainer: CKContainer?
+    private var ownerID: CKRecord.ID?
+    private func requireOwner() async throws {
+        guard let container = boundContainer, let ownerID,
+              try await container.accountStatus() == .available,
+              try await container.userRecordID() == ownerID, engine != nil else {
+            stop("当前账号无法确认，已停止"); throw Failure.unavailable
+        }
+    }
 
     #if PD_MAC_PAIR
     private var received: Step?
@@ -65,8 +106,12 @@ final class ProbeEngine: NSObject, ObservableObject {
         default:
             status = "本轮未收到预期内容或删除事件"; throw Failure.unavailable
         }
+        operation = "check-before-record"
+        try await requireOwner()
+        operation = "queue-record"
         enqueue(target)
         guard pending, engine === sync else { throw Failure.unavailable }
+        operation = "send-record"
         try await sync.sendChanges(.init(scope: .zoneIDs([snapshot.zoneID])))
         guard engine === sync, confirmed == target, !pending, snapshot.step == target else {
             status = "缺少本条服务器成功回执：" + status; throw Failure.unavailable
@@ -75,7 +120,7 @@ final class ProbeEngine: NSObject, ObservableObject {
     }
     #endif
 
-    func start(container: CKContainer, run: String, folder: URL, phase: Int = 0) async throws {
+    func start(container: CKContainer, run: String, folder: URL, owner: CKRecord.ID, phase: Int = 0) async throws {
         guard file == nil, !run.isEmpty else { throw Failure.unavailable }
         status = "正在准备独立测试区"
         let key = SHA256.hash(data: Data(run.utf8)).map { String(format: "%02x", $0) }.joined()
@@ -94,6 +139,9 @@ final class ProbeEngine: NSObject, ObservableObject {
             status = "本地状态读取失败，已停止同步"
             throw Failure.unavailable
         }
+        boundContainer = container
+        ownerID = owner
+        accountGate = ProbeAccountGate(owner: owner, fresh: snapshot.serialization == nil && !snapshot.zoneReady && snapshot.step == .empty && !snapshot.pending)
         guard persist() else { throw Failure.unavailable }
         do {
             var configuration = CKSyncEngine.Configuration(database: container.privateCloudDatabase,
@@ -124,12 +172,16 @@ final class ProbeEngine: NSObject, ObservableObject {
             #if PD_MAC_PAIR
             if phase == 2 { snapshot.zoneReady = true } // join only; never recreate a missing zone
             #endif
+            operation = "check-before-zone"
+            try await requireOwner()
             if !snapshot.zoneReady {
+                operation = "save-zone"
                 let zone = CKRecordZone(zoneID: snapshot.zoneID)
                 sync.state.add(pendingDatabaseChanges: [.saveZone(zone)])
                 try await sync.sendChanges(.init(scope: .zoneIDs([zone.zoneID])))
                 guard engine === sync, snapshot.zoneReady else { throw Failure.unavailable }
             }
+            operation = "fetch-zone"
             status = pending ? "本地待发送，等待自动同步" : "测试区已就绪"
             do {
                 try await sync.fetchChanges(.init(scope: .zoneIDs([snapshot.zoneID])))
@@ -140,6 +192,7 @@ final class ProbeEngine: NSObject, ObservableObject {
                 #endif
             }
             guard engine === sync else { throw Failure.unavailable }
+            accountGate?.finishStartup()
             ready = true
         } catch {
             if engine != nil { stop("启动失败：" + status) }
@@ -250,8 +303,19 @@ extension ProbeEngine: CKSyncEngineDelegate {
         case .stateUpdate(let update):
             snapshot.serialization = update.stateSerialization
             persist()
-        case .accountChange:
-            stop("iCloud 账号已变化，已停止同步")
+        case .accountChange(let event):
+            let decision = accountGate?.inspect(event.changeType) ?? .ambiguous
+            accountEvent = decision.rawValue
+            guard decision == .initial else {
+                stop("账号保护已停止同步：" + decision.rawValue)
+                return
+            }
+            // CKSyncEngine resets its queue before this event. Restore only this
+            // fresh run's zone intent, never a foreign user's pending record.
+            if operation == "save-zone", !snapshot.zoneReady,
+               syncEngine.state.pendingDatabaseChanges.isEmpty {
+                syncEngine.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: snapshot.zoneID))])
+            }
         case .sentDatabaseChanges(let result):
             if result.savedZones.contains(where: { $0.zoneID == id.zoneID }) {
                 snapshot.zoneReady = true

@@ -99,7 +99,7 @@ import Security
             var folder = base.appendingPathComponent("PDDevelopmentOnly/\(run)/\(digest)", isDirectory: true)
             try fm.createDirectory(at: folder, withIntermediateDirectories: true)
             var flags = URLResourceValues(); flags.isExcludedFromBackup = true; try folder.setResourceValues(flags)
-            try await engine.start(container: container, run: run, folder: folder)
+            try await engine.start(container: container, run: run, folder: folder, owner: account)
             active = true
         } catch { issue = "开发环境启动未通过（\((error as NSError).code)）：\(engine.status)" }
     }
