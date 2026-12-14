@@ -25,10 +25,12 @@ import Darwin
               SecTaskCopyValueForEntitlement(task, "com.apple.developer.icloud-container-identifiers" as CFString, nil) as? [String] == ["iCloud.com.banghequ.PromptDock"]
         else { emit("STOP 开发环境或签名不匹配"); exit(2) }
         do {
+            emit("TRACE stage=account 核对当前账号")
             let container = CKContainer(identifier:"iCloud.com.banghequ.PromptDock")
             guard try await container.accountStatus() == .available else { emit("STOP iCloud 不可用"); exit(3) }
             let user = try await container.userRecordID()
             let digest = SHA256.hash(data: Data(user.recordName.utf8)).map {String(format: "%02x", $0)}.joined()
+            emit("TRACE stage=storage 准备本轮独立库")
             let fm = FileManager.default
             let base = try fm.url(for:.applicationSupportDirectory, in:.userDomainMask, appropriateFor:nil, create:true)
             let role = phase % 2 == 1 ? "left" : "right"
@@ -38,10 +40,10 @@ import Darwin
             var flags = URLResourceValues(); flags.isExcludedFromBackup = true; try folder.setResourceValues(flags)
             try await engine.start(container:container,run:run,folder:folder,owner:user,phase:phase)
             let proof = try await engine.completePhase(phase)
-            emit("OK \(phase) " + proof)
+            emit("OK \(phase) " + proof + " event=" + engine.accountEvent)
         } catch {
             let ns = error as NSError
-            let domain = ns.domain == CKErrorDomain ? "CloudKit" : "other"
+            let domain = ns.domain == CKErrorDomain ? "CloudKit" : String(ns.domain.prefix(80).filter { $0.isLetter || $0.isNumber || ".-_".contains($0) })
             emit("STOP \(phase) \(engine.status) event=\(engine.accountEvent) stage=\(engine.operation) \(domain):\(ns.code)")
             exit(5)
         }

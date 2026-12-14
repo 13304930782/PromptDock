@@ -76,7 +76,14 @@ final class ProbeEngine: NSObject, ObservableObject {
     private var fetching = false
     private var accountGate: ProbeAccountGate?
     private(set) var accountEvent = "none"
-    private(set) var operation = "open"
+    private(set) var operation = "open" {
+        didSet { trace("进入阶段") }
+    }
+    private func trace(_ text: String) {
+        #if PD_MAC_PAIR
+        FileHandle.standardOutput.write(Data(("PAIR TRACE stage=" + operation + " " + text + "\n").utf8))
+        #endif
+    }
     private var boundContainer: CKContainer?
     private var ownerID: CKRecord.ID?
     private func requireOwner() async throws {
@@ -111,6 +118,7 @@ final class ProbeEngine: NSObject, ObservableObject {
         operation = "queue-record"
         enqueue(target)
         guard pending, engine === sync else { throw Failure.unavailable }
+        trace("已入队：" + String(describing: target))
         operation = "send-record"
         try await sync.sendChanges(.init(scope: .zoneIDs([snapshot.zoneID])))
         guard engine === sync, confirmed == target, !pending, snapshot.step == target else {
@@ -193,6 +201,7 @@ final class ProbeEngine: NSObject, ObservableObject {
             }
             guard engine === sync else { throw Failure.unavailable }
             accountGate?.finishStartup()
+            trace("账号检查通过 event=" + accountEvent)
             ready = true
         } catch {
             if engine != nil { stop("启动失败：" + status) }
@@ -306,6 +315,7 @@ extension ProbeEngine: CKSyncEngineDelegate {
         case .accountChange(let event):
             let decision = accountGate?.inspect(event.changeType) ?? .ambiguous
             accountEvent = decision.rawValue
+            trace("账号事件=" + accountEvent)
             guard decision == .initial else {
                 stop("账号保护已停止同步：" + decision.rawValue)
                 return
@@ -318,6 +328,7 @@ extension ProbeEngine: CKSyncEngineDelegate {
             }
         case .sentDatabaseChanges(let result):
             if result.savedZones.contains(where: { $0.zoneID == id.zoneID }) {
+                trace("建区成功回执")
                 snapshot.zoneReady = true
                 persist()
             } else if let failure = result.failedZoneSaves.first(where: { $0.zone.zoneID == id.zoneID }) {
@@ -352,12 +363,14 @@ extension ProbeEngine: CKSyncEngineDelegate {
             } else if let record = result.savedRecords.first(where: { $0.recordID == id }) {
                 receive(record, sent: true)
             } else if let failure = result.failedRecordSaves.first(where: { $0.record.recordID == id }) {
+                trace("CloudKit:记录写入失败 " + String(failure.error.code.rawValue))
                 if failure.error.code == .serverRecordChanged, let server = failure.error.serverRecord {
                     receive(server, sent: false)
                 } else {
                     failed(failure.error)
                 }
             } else if let error = result.failedRecordDeletes[id] {
+                trace("CloudKit:删除失败 " + String(error.code.rawValue))
                 if error.code == .unknownItem { accept(.removed, record: nil, sent: false) }
                 else { failed(error) }
             }
@@ -378,7 +391,8 @@ extension ProbeEngine: CKSyncEngineDelegate {
     private func accept(_ step: Step, record: CKRecord?, sent: Bool) {
         guard step.rawValue > snapshot.step.rawValue || (step == snapshot.step && pending) else { return }
         #if PD_MAC_PAIR
-        if sent { confirmed = step }
+        if sent { confirmed = step; trace("云端写入回执：" + String(describing: step)) }
+        else if received == step { trace("收到变化：" + String(describing: step)) }
         #endif
         let previous = snapshot.change
         snapshot.step = step
@@ -395,6 +409,10 @@ extension ProbeEngine: CKSyncEngineDelegate {
     }
 
     private func failed(_ error: CKError) {
+        #if PD_MAC_PAIR
+        trace("CloudKit:" + String(error.code.rawValue))
+        stop("CloudKit 操作失败，已停止")
+        #else
         switch error.code {
         case .networkFailure, .networkUnavailable, .zoneBusy, .serviceUnavailable,
              .requestRateLimited, .operationCancelled:
@@ -402,6 +420,7 @@ extension ProbeEngine: CKSyncEngineDelegate {
         default:
             stop("同步失败（\(error.code.rawValue)），已停止同步")
         }
+        #endif
     }
 }
 #endif
