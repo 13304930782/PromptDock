@@ -16,7 +16,7 @@ final class EngineOutboxProbeTests: XCTestCase {
 
     private func store(_ directory: URL) throws -> ModelContainer {
         let schema = Schema([Prompt.self, PromptCategory.self, PromptVersion.self, PromptTag.self,
-                             SmartCollection.self, TemplateVariableDefinition.self])
+                             SmartCollection.self, TemplateVariableDefinition.self, ProbeJournal.self])
         let config = ModelConfiguration("PromptDock", schema: schema,
             url: directory.appendingPathComponent("test.store"), cloudKitDatabase: .none)
         return try ModelContainer(for: schema, configurations: [config])
@@ -38,13 +38,13 @@ final class EngineOutboxProbeTests: XCTestCase {
         let folder = try temporary()
         let row: Row
         do {
-            _ = try Probe(folder, scope: scope)
             let disk = try store(folder)
+            _ = try Probe(disk.mainContext, scope: scope)
             row = try seed(disk.mainContext) // stop here, no enqueue or callback
         }
         let disk = try store(folder)
         let context = disk.mainContext
-        let p = try Probe(folder, scope: scope)
+        let p = try Probe(disk.mainContext, scope: scope)
         let expected: Set<Change> = [.saveRecord(p.id(row.id))]
         XCTAssertEqual(try p.pending(context), expected)
         XCTAssertEqual(try p.pending(context), expected)
@@ -55,26 +55,28 @@ final class EngineOutboxProbeTests: XCTestCase {
         XCTAssertEqual(try p.pending(context), expected)
         let edit = try XCTUnwrap(BackupService.makeBackup(in: context).prompts.first)
         try p.acknowledge(edit, session: p.generation)
-        XCTAssertTrue(try Probe(folder, scope: scope).pending(context).isEmpty)
+        XCTAssertTrue(try Probe(disk.mainContext, scope: scope).pending(context).isEmpty)
     }
 
     func testOnlyCommittedExplicitDeletionGeneratesDelete() throws {
         let folder = try temporary(), disk = try store(folder)
         let context = disk.mainContext
-        let p = try Probe(folder, scope: scope)
+        let p = try Probe(disk.mainContext, scope: scope)
         let row = try seed(context)
         try p.acknowledge(row, session: p.generation)
         let empty = try store(temporary())
-        XCTAssertTrue(try p.pending(empty.mainContext).isEmpty)
+        XCTAssertThrowsError(try p.pending(empty.mainContext))
         let old = try XCTUnwrap(p.batch([row], session: p.generation).recordsToSave.first)
-        try p.prepareDelete(row.id)
-        XCTAssertTrue(try p.pending(context).isEmpty)
-        context.delete(try XCTUnwrap(context.fetch(FetchDescriptor<Prompt>()).first))
-        try context.save()
-        let restarted = try Probe(folder, scope: scope)
+        p.interruptBeforeCommit = true
+        XCTAssertThrowsError(try p.delete(row.id))
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Prompt>()), 1)
+        XCTAssertTrue(try Probe(context, scope: scope).pending(context).isEmpty)
+        p.interruptBeforeCommit = false
+        try p.delete(row.id)
+        let restarted = try Probe(disk.mainContext, scope: scope)
         XCTAssertEqual(try restarted.pending(context), [.deleteRecord(p.id(row.id))])
         try restarted.acknowledgeDelete(row.id, session: restarted.generation)
-        let after = try Probe(folder, scope: scope)
+        let after = try Probe(disk.mainContext, scope: scope)
         XCTAssertThrowsError(try after.accept(old, in: context, session: after.generation))
         XCTAssertThrowsError(try after.acknowledge(row, session: after.generation))
         XCTAssertTrue(try after.pending(context).isEmpty)
@@ -82,44 +84,46 @@ final class EngineOutboxProbeTests: XCTestCase {
 
     func testAccountSwitchAndReturnRejectsLateCallbacksAndCorruptLedger() throws {
         let folder = try temporary(), disk = try store(folder)
-        let p = try Probe(folder, scope: scope), first = p.generation
+        let p = try Probe(disk.mainContext, scope: scope), first = p.generation
         let row = try seed(disk.mainContext)
         XCTAssertThrowsError(try p.select("B"))
         XCTAssertThrowsError(try p.pending(disk.mainContext))
-        XCTAssertThrowsError(try Probe(folder, scope: .init(owner: "B", environment: scope.environment, storeID: scope.storeID)))
+        XCTAssertThrowsError(try Probe(disk.mainContext, scope: .init(owner: "B", environment: scope.environment, storeID: scope.storeID)))
         try p.select("A")
         XCTAssertThrowsError(try p.acknowledge(row, session: first))
         XCTAssertEqual(try p.pending(disk.mainContext), [.saveRecord(p.id(row.id))])
-        try Data([0xff]).write(to: p.url, options: .atomic)
-        XCTAssertThrowsError(try Probe(folder, scope: scope))
+        let journal = try XCTUnwrap(disk.mainContext.fetch(FetchDescriptor<ProbeJournal>()).first)
+        journal.payload = Data([0xff])
+        try disk.mainContext.save()
+        XCTAssertThrowsError(try Probe(disk.mainContext, scope: scope))
         XCTAssertEqual(try disk.mainContext.fetchCount(FetchDescriptor<Prompt>()), 1)
     }
 
     func testPartialAcknowledgmentKeepsOnlyFailedSiblingAndScopesCannotMix() throws {
         let folder = try temporary(), disk = try store(folder)
         let context = disk.mainContext
-        let p = try Probe(folder, scope: scope)
+        let p = try Probe(disk.mainContext, scope: scope)
         let good = try seed(context)
         let other = Prompt(title: "Other", category: "Test", content: "Stay queued")
         context.insert(other)
         try context.save()
         XCTAssertEqual(try p.pending(context).count, 2)
         try p.acknowledge(good, session: p.generation)
-        let restarted = try Probe(folder, scope: scope)
+        let restarted = try Probe(disk.mainContext, scope: scope)
         XCTAssertEqual(try restarted.pending(context), [.saveRecord(p.id(other.id))])
         var wrong = scope
         wrong.environment = "different"
-        XCTAssertThrowsError(try Probe(folder, scope: wrong))
+        XCTAssertThrowsError(try Probe(disk.mainContext, scope: wrong))
         wrong = scope; wrong.storeID = UUID()
-        XCTAssertThrowsError(try Probe(folder, scope: wrong))
+        XCTAssertThrowsError(try Probe(disk.mainContext, scope: wrong))
         wrong = scope; wrong.protocolVersion += 1
-        XCTAssertThrowsError(try Probe(folder, scope: wrong))
+        XCTAssertThrowsError(try Probe(disk.mainContext, scope: wrong))
     }
 
     func testOneFavoriteInThousandProducesOneNativeChangeAndRoundTrips() throws {
         let folder = try temporary(), disk = try store(folder)
         let context = disk.mainContext
-        let p = try Probe(folder, scope: scope)
+        let p = try Probe(disk.mainContext, scope: scope)
         let sample = Date(timeIntervalSince1970: 1_700_000_000)
         context.insert(PromptCategory(name: "Test", sortOrder: 0))
         let prompts = (0..<1000).map { index in
@@ -149,10 +153,10 @@ final class EngineOutboxProbeTests: XCTestCase {
     func testTwoDisksRecoverAfterOfflineSaveAndSkipCorruptSibling() throws {
         let a = try temporary(), b = try temporary()
         let phone = try store(a), mac = try store(b)
-        let left = try Probe(a, scope: scope)
+        let left = try Probe(phone.mainContext, scope: scope)
         var peer = scope
         peer.storeID = UUID()
-        let right = try Probe(b, scope: peer)
+        let right = try Probe(mac.mainContext, scope: peer)
         let row = try seed(phone.mainContext)
         let batch = try left.batch([row], session: left.generation)
         let wire = try XCTUnwrap(batch.recordsToSave.first)
@@ -176,6 +180,74 @@ final class EngineOutboxProbeTests: XCTestCase {
         let finalRows = try phone.mainContext.fetch(FetchDescriptor<Prompt>())
         XCTAssertEqual(finalRows.map(\.content), ["Return edit"])
         XCTAssertTrue(try left.pending(phone.mainContext).isEmpty)
+    }
+
+    func testOfflineDeleteBeforeFirstAcknowledgmentRejectsLateSaveAndReplay() throws {
+        let folder = try temporary()
+        let row: Row, wire: CKRecord, oldGeneration: UUID
+        do {
+            let disk = try store(folder)
+            let p = try Probe(disk.mainContext, scope: scope)
+            row = try seed(disk.mainContext)
+            oldGeneration = p.generation
+            wire = try XCTUnwrap(p.batch([row], session: oldGeneration).recordsToSave.first)
+            try p.delete(row.id)
+        }
+        do {
+            let disk = try store(folder)
+            let context = disk.mainContext
+            let p = try Probe(context, scope: scope)
+            let expected: Set<Change> = [.deleteRecord(p.id(row.id))]
+            XCTAssertEqual(try p.pending(context), expected)
+            XCTAssertThrowsError(try p.acknowledgeDelete(row.id, session: oldGeneration))
+            XCTAssertThrowsError(try p.acknowledge(row, session: oldGeneration))
+            XCTAssertThrowsError(try p.acknowledge(row, session: p.generation))
+            XCTAssertThrowsError(try p.accept(wire, in: context, session: p.generation))
+            XCTAssertEqual(try context.fetchCount(FetchDescriptor<Prompt>()), 0)
+            XCTAssertEqual(try p.pending(context), expected)
+            try p.acknowledgeDelete(row.id, session: p.generation)
+            XCTAssertTrue(try p.pending(context).isEmpty)
+        }
+        let disk = try store(folder)
+        let p = try Probe(disk.mainContext, scope: scope)
+        XCTAssertThrowsError(try p.accept(wire, in: disk.mainContext, session: p.generation))
+        XCTAssertEqual(try disk.mainContext.fetchCount(FetchDescriptor<Prompt>()), 0)
+        XCTAssertTrue(try p.pending(disk.mainContext).isEmpty)
+    }
+
+    func testConcurrentBodyEditsKeepUnsentLocalAndRecoverIncomingOnceAcrossReopens() throws {
+        let folder = try temporary()
+        let local: Row, incoming: Row, wire: CKRecord
+        do {
+            let disk = try store(folder)
+            let context = disk.mainContext
+            let p = try Probe(context, scope: scope)
+            let row = try seed(context)
+            try p.acknowledge(row, session: p.generation)
+            let prompt = try XCTUnwrap(context.fetch(FetchDescriptor<Prompt>()).first)
+            prompt.content = "Unsent local edit"
+            prompt.updatedDate = Date(timeIntervalSince1970: 1_700_000_010)
+            try context.save()
+            local = Probe.project(prompt)
+            var remote = row
+            remote.content = "Concurrent remote edit"
+            remote.updatedDate = Date(timeIntervalSince1970: 1_700_000_020)
+            incoming = remote
+            wire = try XCTUnwrap(p.batch([incoming], session: p.generation).recordsToSave.first)
+            try p.accept(wire, in: context, session: p.generation)
+        }
+        for reopen in 1...2 {
+            let disk = try store(folder)
+            let context = disk.mainContext
+            let p = try Probe(context, scope: scope)
+            XCTAssertEqual(try context.fetch(FetchDescriptor<Prompt>()).map { Probe.project($0) }, [local])
+            XCTAssertEqual(try p.recovery(local.id), [incoming])
+            XCTAssertEqual(try p.pending(context), [.saveRecord(p.id(local.id))])
+            if reopen == 1 {
+                try p.accept(wire, in: context, session: p.generation)
+                XCTAssertEqual(try p.recovery(local.id), [incoming])
+            }
+        }
     }
 }
 #endif
