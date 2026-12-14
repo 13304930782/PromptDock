@@ -143,6 +143,15 @@ struct MainView: View {
         VStack(spacing: 0) {
             libraryNavigation
         }
+        #if PROMPTDOCK_CLOUD_DIRECT
+        .modifier(LibrarySyncObserver(
+            paused: editorRequest != nil || templateCopyRequest != nil || promptPendingDeletionID != nil
+        ))
+        .onChange(of: prompts.map(\.id)) { _, ids in
+            if let id = promptPendingDeletionID, !ids.contains(id) { promptPendingDeletionID = nil }
+            if let id = templateCopyRequest?.promptID, !ids.contains(id) { templateCopyRequest = nil }
+        }
+        #endif
         .searchable(
             text: $viewModel.searchText,
             placement: .toolbar,
@@ -250,6 +259,21 @@ struct MainView: View {
                     from: categories
                 )
             ) { draft in
+                #if PROMPTDOCK_CLOUD_DIRECT
+                // Keep the draft open on failure; a missing edit target is never a new prompt.
+                let editorPrompt = try request.promptID.map { id in
+                    let descriptor = FetchDescriptor<Prompt>(predicate: #Predicate { $0.id == id })
+                    guard let current = try modelContext.fetch(descriptor).first else {
+                        throw NSError(domain: "PromptDock.Editor", code: 1, userInfo: [
+                            NSLocalizedDescriptionKey: cloudText(
+                                "这条提示词已被删除。请先复制草稿再关闭。",
+                                "This prompt was deleted. Copy your draft before closing."
+                            )
+                        ])
+                    }
+                    return current
+                }
+                #endif
                 if let editorPrompt {
                     try viewModel.updatePrompt(
                         editorPrompt,
@@ -290,6 +314,9 @@ struct MainView: View {
             presenting: promptPendingDeletion
         ) { prompt in
             Button("Delete “\(prompt.title)”", role: .destructive) {
+                #if PROMPTDOCK_CLOUD_DIRECT
+                guard prompt.modelContext != nil, !prompt.isDeleted else { return }
+                #endif
                 delete(prompt)
             }
             Button("Cancel", role: .cancel) {}
@@ -431,6 +458,12 @@ struct MainView: View {
                 onDelete: { requestDeletion(of: $0) }
             )
         }
+        #if PROMPTDOCK_CLOUD_DIRECT
+        .environment(\.fillPromptField, { prompt, fieldID in
+            viewModel.selectedPromptID = prompt.id
+            templateCopyRequest = PromptTemplateCopyRequest(prompt: prompt, initialFieldID: fieldID)
+        })
+        #endif
         }
     }
 

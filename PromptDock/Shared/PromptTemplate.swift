@@ -110,7 +110,7 @@ struct PromptTemplate: Equatable {
         )
     }
 
-    private struct Match {
+    struct Match {
         let range: NSRange
         let variable: PromptTemplateVariable
     }
@@ -119,7 +119,7 @@ struct PromptTemplate: Equatable {
         pattern: #"(?<!\\)\{\{\s*([^{}\r\n]+?)\s*\}\}"#
     )
 
-    private static func matches(in source: String) -> [Match] {
+    static func matches(in source: String) -> [Match] {
         let range = NSRange(source.startIndex..., in: source)
 
         return expression.matches(in: source, range: range).compactMap {

@@ -6,7 +6,7 @@ struct LibraryRow: View {
     let term: String
     let didCopy: Bool
     let view: () -> Void
-    let use: () -> Void
+    let use: (String?) -> Void
 
     private func highlight(_ value: String) -> Text {
         guard !term.isEmpty else { return Text(verbatim: value) }
@@ -23,26 +23,47 @@ struct LibraryRow: View {
         guard !term.isEmpty, let range = text.range(of: term, options: [.caseInsensitive, .diacriticInsensitive]), text.distance(from: text.startIndex, to: range.lowerBound) > 24 else { return String(text.prefix(190)) }
         return "…" + text[text.index(range.lowerBound, offsetBy: -12)...].prefix(180)
     }
+    private var heading: some View {
+        HStack(spacing: 5) {
+            if prompt.isFavorite { Image(systemName: "star.fill").font(.caption).foregroundStyle(.orange) }
+            highlight(prompt.title).font(.headline).foregroundStyle(.primary).lineLimit(2)
+        }
+    }
+    private var folder: some View {
+        HStack(spacing: 5) {
+            if let data = category?.iconImageData, let image = UIImage(data: data) {
+                Image(uiImage: image).resizable().frame(width: 15, height: 15).clipShape(RoundedRectangle(cornerRadius: 4))
+            } else if let emoji = category?.iconEmoji { Text(emoji) }
+            else { Image(systemName: category?.systemImage ?? "folder") }
+            highlight(categoryName(prompt.category)).lineLimit(1)
+        }.font(.caption.weight(.medium)).foregroundStyle(.secondary).padding(.top, 2)
+    }
+    private func detailButton<Content: View>(@ViewBuilder label: () -> Content) -> some View {
+        Button(action: view) {
+            label().frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+        }.buttonStyle(.plain).accessibilityLabel(tr("查看“\(prompt.title)”", "View “\(prompt.title)”"))
+    }
     var body: some View {
         let fill = PromptTemplate(prompt.content).hasVariables
         HStack(spacing: 10) {
-            Button(action: view) {
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 5) {
-                        if prompt.isFavorite { Image(systemName: "star.fill").font(.caption).foregroundStyle(.orange) }
-                        highlight(prompt.title).font(.headline).foregroundStyle(.primary).lineLimit(2)
+            VStack(alignment: .leading, spacing: 6) {
+                if fill && (term.isEmpty || PromptTemplate(preview).hasVariables) {
+                    detailButton { heading }
+                    let snippet = term.isEmpty ? prompt.content.trimmingCharacters(in: .whitespacesAndNewlines) : preview
+                    InlinePromptText(content: snippet) { use($0) }
+                        .font(.subheadline).lineLimit(2).foregroundStyle(.secondary)
+                    detailButton { folder }
+                } else {
+                    detailButton {
+                        VStack(alignment: .leading, spacing: 6) {
+                            heading
+                            highlight(preview).font(.subheadline).lineLimit(2).foregroundStyle(.secondary)
+                            folder
+                        }
                     }
-                    highlight(preview).font(.subheadline).lineLimit(2).foregroundStyle(.secondary)
-                    HStack(spacing: 5) {
-                        if let data = category?.iconImageData, let image = UIImage(data: data) {
-                            Image(uiImage: image).resizable().frame(width: 15, height: 15).clipShape(RoundedRectangle(cornerRadius: 4))
-                        } else if let emoji = category?.iconEmoji { Text(emoji) }
-                        else { Image(systemName: category?.systemImage ?? "folder") }
-                        highlight(categoryName(prompt.category)).lineLimit(1)
-                    }.font(.caption.weight(.medium)).foregroundStyle(.secondary).padding(.top, 2)
-                }.multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
-            }.buttonStyle(.plain).accessibilityLabel(tr("查看“\(prompt.title)”", "View “\(prompt.title)”"))
-            Button(action: use) {
+                }
+            }.multilineTextAlignment(.leading)
+            Button { use(nil) } label: {
                 Group {
                     if didCopy { Image(systemName: "checkmark.circle").font(.title2) }
                     else { Text(fill ? tr("填写", "Fill") : tr("复制", "Copy")).font(.subheadline.weight(.semibold)) }
@@ -62,6 +83,7 @@ struct LibrarySettings: View {
                     NavigationLink { OrganizationView() } label: { Label(tr("整理资料库", "Organize Library"), systemImage: "folder") }
                     NavigationLink { LibraryBackupView() } label: { Label(tr("本地备份", "Local Backup"), systemImage: "arrow.up.arrow.down.circle") }
                 }
+                CloudControls()
                 Picker(tr("界面语言", "App Language"), selection: $choice) {
                     ForEach(AppLanguage.allCases) { lang in Text(lang.title).tag(lang) }
                 }

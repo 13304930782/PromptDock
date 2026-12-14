@@ -16,9 +16,14 @@ struct LibraryView: View {
     @AppStorage(AppLanguage.storageKey) private var localeChoice = AppLanguage.system
     @State private var query = ""
     @State private var create = false
+    @State private var editing: PromptEditor.Seed?
     @State private var importer = false
     @State private var settings = false
-    @State private var filling: Prompt?
+    private struct FillRequest: Identifiable {
+        let id: UUID
+        let fieldID: String?
+    }
+    @State private var filling: FillRequest?
     @State private var path: [UUID] = []
     @State private var copied: UUID?
     @State private var noticeTask: Task<Void, Never>?
@@ -64,12 +69,19 @@ struct LibraryView: View {
             .safeAreaInset(edge: .bottom) { if !prompts.isEmpty { dock } }
             .navigationDestination(for: UUID.self) { id in
                 if let prompt = prompts.first(where: { $0.id == id }) {
-                    PromptDetail(prompt: prompt) { use(prompt) }
+                    PromptDetail(prompt: prompt, onEdit: { editing = $0 }) { use(prompt, fieldID: $0) }
                 }
             }
         }
-        .sheet(isPresented: $create) { PromptEditor(prompt: nil) }
-        .sheet(item: $filling) { prompt in TemplateFill(prompt: prompt) { copy($0, id: prompt.id) } }
+        .modifier(LibrarySyncObserver(paused: !path.isEmpty || create || editing != nil || filling != nil || settings || importer))
+        .sheet(isPresented: $create) { PromptEditor() }
+        // Keep the draft available even if its detail destination disappears.
+        .sheet(item: $editing) { seed in PromptEditor(seed: seed) }
+        .sheet(item: $filling) { request in
+            if let prompt = prompts.first(where: { $0.id == request.id }) {
+                TemplateFill(prompt: prompt, initialFieldID: request.fieldID) { copy($0, id: request.id) }
+            }
+        }
         .sheet(isPresented: $settings) { LibrarySettings() }
         .sheet(isPresented: $importer) {
             NavigationStack {
@@ -90,6 +102,8 @@ struct LibraryView: View {
         .onChange(of: prompts.map(\.id)) { old, new in
             if new.isEmpty || old.isEmpty { reset(); scope = 0; query = "" }
             let valid = Set(new)
+            path.removeAll { !valid.contains($0) }
+            if let filling, !valid.contains(filling.id) { self.filling = nil }
             recentIDs = recent.filter(valid.contains).map(\.uuidString).joined(separator: ",")
         }
     }
@@ -164,7 +178,7 @@ struct LibraryView: View {
             }
         } else {
             List(list) { prompt in
-                LibraryRow(prompt: prompt, category: categories.first { $0.name == prompt.category }, term: search, didCopy: copied == prompt.id, view: { searching = false; path.append(prompt.id) }, use: { use(prompt) })
+                LibraryRow(prompt: prompt, category: categories.first { $0.name == prompt.category }, term: search, didCopy: copied == prompt.id, view: { searching = false; path.append(prompt.id) }, use: { use(prompt, fieldID: $0) })
                     .listRowInsets(EdgeInsets(top: 15, leading: 20, bottom: 15, trailing: 14))
             }.listStyle(.plain).scrollDismissesKeyboard(.interactively)
         }
@@ -188,9 +202,10 @@ struct LibraryView: View {
             }
         }.padding(.horizontal, 18).padding(.vertical, 10).background(.bar)
     }
-    private func use(_ p: Prompt) {
+    private func use(_ p: Prompt, fieldID: String?) {
+        guard p.modelContext != nil, !p.isDeleted else { return }
         searching = false
-        if PromptTemplate(p.content).hasVariables { filling = p }
+        if PromptTemplate(p.content).hasVariables { filling = FillRequest(id: p.id, fieldID: fieldID) }
         else { _ = copy(p.content, id: p.id) }
     }
     private func copy(_ text: String, id: UUID) -> Bool {

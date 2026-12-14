@@ -1,0 +1,4 @@
+DEFINE SCHEMA
+    RECORD TYPE PDLibrary (
+        payload ASSET
+    );

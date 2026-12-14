@@ -3,14 +3,28 @@ import SwiftData
 import UIKit
 
 struct PromptEditor: View {
-    let prompt: Prompt?
+    struct Seed: Identifiable {
+        let id: UUID
+        let title: String
+        let content: String
+        let category: String
+
+        init(_ prompt: Prompt) {
+            id = prompt.id
+            title = prompt.title
+            content = prompt.content
+            category = prompt.category
+        }
+    }
+
+    let seed: Seed?
     @Query(sort: \PromptCategory.sortOrder) private var categories: [PromptCategory]
     @Query(sort: \PromptTag.name) private var tags: [PromptTag]
 
-    init(prompt: Prompt?) { self.prompt = prompt }
+    init(seed: Seed? = nil) { self.seed = seed }
 
     var body: some View {
-        PromptForm(prompt: prompt, categories: categories, tags: tags)
+        PromptForm(seed: seed, categories: categories, tags: tags)
     }
 }
 
@@ -26,7 +40,7 @@ private struct EditorDraft: Equatable {
 }
 
 private struct PromptForm: View {
-    let prompt: Prompt?
+    let promptID: UUID?
     let categories: [PromptCategory]
     let tags: [PromptTag]
     @Environment(\.dismiss) private var dismiss
@@ -39,14 +53,14 @@ private struct PromptForm: View {
     @State private var saveError: String?
     @ScaledMetric private var editorHeight: CGFloat = 200
 
-    init(prompt: Prompt?, categories: [PromptCategory], tags: [PromptTag]) {
-        self.prompt = prompt
+    init(seed: PromptEditor.Seed?, categories: [PromptCategory], tags: [PromptTag]) {
+        self.promptID = seed?.id
         self.categories = categories
         self.tags = tags
         let initial = EditorDraft(
-            title: prompt?.title ?? "", content: prompt?.content ?? "",
-            category: prompt?.category ?? categories.first?.name ?? "Uncategorized",
-            tags: Set(tags.filter { tag in prompt.map { tag.promptIDs.contains($0.id) } ?? false }.map(\.name))
+            title: seed?.title ?? "", content: seed?.content ?? "",
+            category: seed?.category ?? categories.first?.name ?? "Uncategorized",
+            tags: Set(tags.filter { tag in seed.map { tag.promptIDs.contains($0.id) } ?? false }.map(\.name))
         )
         _original = State(initialValue: initial)
         _draft = State(initialValue: initial)
@@ -87,7 +101,7 @@ private struct PromptForm: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(prompt == nil ? tr("新建提示词", "New Prompt") : tr("编辑提示词", "Edit Prompt"))
+            .navigationTitle(promptID == nil ? tr("新建提示词", "New Prompt") : tr("编辑提示词", "Edit Prompt"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -155,8 +169,19 @@ private struct PromptForm: View {
     private func save() {
         guard draft.valid else { return }
         let title = CategoryNameIdentity.trimmed(draft.title)
-        let category = matchingCategory(draft.category)?.name ?? draft.category
         do {
+            let prompt: Prompt?
+            if let id = promptID {
+                let descriptor = FetchDescriptor<Prompt>(predicate: #Predicate { $0.id == id })
+                guard let current = try context.fetch(descriptor).first else {
+                    saveError = tr("这条提示词已被删除。请先复制草稿再关闭。", "This prompt was deleted. Copy your draft before closing.")
+                    return
+                }
+                prompt = current
+            } else {
+                prompt = nil
+            }
+            let category = matchingCategory(draft.category)?.name ?? draft.category
             // Stage new metadata here, rather than committing it before the prompt.
             if !category.isEmpty && !categories.contains(where: { $0.name == category }) {
                 context.insert(PromptCategory(name: category, sortOrder: (categories.last?.sortOrder ?? -1) + 1))

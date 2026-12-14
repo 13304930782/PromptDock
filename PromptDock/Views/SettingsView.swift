@@ -388,21 +388,33 @@ private struct PrivacySettingsView: View {
 
     var body: some View {
         SettingsForm {
+            #if PROMPTDOCK_CLOUD_DIRECT
+            CloudControls()
+            #endif
+
             Section("Stored on This Mac") {
                 Label("Prompts and categories", systemImage: "internaldrive")
                 Label("Category emoji and images", systemImage: "photo")
                 Label("AI credentials in Keychain", systemImage: "key")
 
+                #if !PROMPTDOCK_CLOUD_DIRECT
                 Text(
                     "Prompts, categories, local images, and backups stay on this Mac."
                 )
                 .foregroundStyle(.secondary)
+                #endif
             }
 
             Section("No Tracking") {
+                #if PROMPTDOCK_CLOUD_DIRECT
+                Label(cloudText("无需 PromptDock 账户", "No PromptDock account required"), systemImage: "person.crop.circle.badge.xmark")
+                #else
                 Label("No account", systemImage: "person.crop.circle.badge.xmark")
+                #endif
                 Label("No analytics or advertising", systemImage: "chart.bar.xaxis")
+                #if !PROMPTDOCK_CLOUD_DIRECT
                 Label("No cloud sync", systemImage: "icloud.slash")
+                #endif
             }
 
             Section("Optional AI Template Assistant") {

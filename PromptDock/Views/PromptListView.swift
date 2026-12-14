@@ -124,6 +124,9 @@ private struct PromptRowView: View {
     @Environment(\.locale) private var locale
     @Environment(\.calendar) private var calendar
     @Environment(\.timeZone) private var timeZone
+    #if PROMPTDOCK_CLOUD_DIRECT
+    @Environment(\.fillPromptField) private var fillPromptField
+    #endif
     let prompt: Prompt
     let searchText: String
 
@@ -146,10 +149,18 @@ private struct PromptRowView: View {
                 }
             }
 
-            Text(prompt.content.split(whereSeparator: \.isWhitespace).joined(separator: " "))
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
+            #if PROMPTDOCK_CLOUD_DIRECT
+            if PromptTemplate(prompt.content).hasVariables {
+                InlinePromptText(content: prompt.content) { fillPromptField(prompt, $0) }
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(3)
+            } else {
+                plainPreview
+            }
+            #else
+            plainPreview
+            #endif
 
             HStack {
                 SearchHighlightedText(
@@ -169,7 +180,18 @@ private struct PromptRowView: View {
             .foregroundStyle(.secondary)
         }
         .padding(.vertical, 12)
+        #if PROMPTDOCK_CLOUD_DIRECT
+        .accessibilityElement(children: .contain)
+        #else
         .accessibilityElement(children: .combine)
+        #endif
+    }
+
+    private var plainPreview: some View {
+        Text(prompt.content.split(whereSeparator: \.isWhitespace).joined(separator: " "))
+            .font(.system(size: 12))
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
     }
 
     private var updatedDateLabel: some View {

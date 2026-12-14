@@ -1,11 +1,26 @@
 import AppKit
 import SwiftUI
 
+#if PROMPTDOCK_CLOUD_DIRECT
+extension EnvironmentValues {
+    @Entry var fillPromptField: @MainActor (Prompt, String) -> Void = { _, _ in }
+}
+#endif
+
 struct PromptTemplateCopyRequest: Identifiable {
     let id = UUID()
     let promptID: UUID
     let promptTitle: String
     let template: PromptTemplate
+
+    #if PROMPTDOCK_CLOUD_DIRECT
+    private(set) var initialFieldID: String?
+
+    init(prompt: Prompt, initialFieldID: String) {
+        self.init(prompt: prompt)
+        self.initialFieldID = initialFieldID
+    }
+    #endif
 
     init(prompt: Prompt) {
         promptID = prompt.id
@@ -137,7 +152,16 @@ struct PromptTemplateFillView: View {
         .background(PromptKeyboardMonitor(handleKey: handleFillKey))
         .task { @MainActor in
             await Task.yield()
-            guard !Task.isCancelled, focusedField == nil else { return }
+            guard !Task.isCancelled else { return }
+            #if PROMPTDOCK_CLOUD_DIRECT
+            // AppKit may already have assigned focus to the first field.
+            if let id = request.initialFieldID,
+               let field = request.template.fields.first(where: { $0.id == id }) {
+                focusedField = focusTarget(for: field)
+                return
+            }
+            #endif
+            guard focusedField == nil else { return }
             focusedField = request.template.fields.first.flatMap(focusTarget)
         }
         .task(id: pendingFocus) { @MainActor in
@@ -436,7 +460,17 @@ struct PromptTemplateFillView: View {
     }
 
     private var previewText: some View {
-        Text(verbatim: previewPrompt)
+        Group {
+            #if PROMPTDOCK_CLOUD_DIRECT
+            InlinePromptText(content: request.template.source, values: values, lists: repeatableValues, separator: usesChinese ? "、" : ", ") { id in
+                if let field = request.template.fields.first(where: { $0.id == id }) {
+                    focusedField = focusTarget(for: field)
+                }
+            }
+            #else
+            Text(verbatim: previewPrompt)
+            #endif
+        }
             .font(.system(size: 14))
             .textSelection(.enabled)
             .frame(maxWidth: .infinity, alignment: .leading)

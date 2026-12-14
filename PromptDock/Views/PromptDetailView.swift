@@ -2,6 +2,9 @@ import SwiftData
 import SwiftUI
 
 struct PromptDetailView: View {
+    #if PROMPTDOCK_CLOUD_DIRECT
+    @Environment(\.fillPromptField) private var fillPromptField
+    #endif
     @Environment(\.modelContext) private var modelContext
     @Environment(\.locale) private var locale
     @Environment(\.colorScheme) private var colorScheme
@@ -18,6 +21,21 @@ struct PromptDetailView: View {
     let onEdit: (Prompt) -> Void
     let onToggleFavorite: (Prompt) -> Void
     let onDelete: (Prompt) -> Void
+
+    @ViewBuilder
+    private func promptPreview(_ prompt: Prompt, template: PromptTemplate) -> some View {
+        let plainPreview = SearchHighlightedText(text: prompt.content, query: searchText)
+            .textSelection(.enabled)
+        #if PROMPTDOCK_CLOUD_DIRECT
+        if template.hasVariables {
+            InlinePromptText(content: prompt.content) { fillPromptField(prompt, $0) }
+        } else {
+            plainPreview
+        }
+        #else
+        plainPreview
+        #endif
+    }
 
     var body: some View {
         Group {
@@ -87,13 +105,9 @@ struct PromptDetailView: View {
 
                         Divider()
 
-                        SearchHighlightedText(
-                            text: prompt.content,
-                            query: searchText
-                        )
+                        promptPreview(prompt, template: template)
                             .font(.system(size: 15))
                             .lineSpacing(6)
-                            .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .frame(maxWidth: 720, alignment: .leading)

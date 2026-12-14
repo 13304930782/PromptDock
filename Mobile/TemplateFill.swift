@@ -7,16 +7,19 @@ struct TemplateFill: View {
     @State private var fields: [Field] = []
     @FocusState private var focusedItem: UUID?
 
+    private let initialFieldID: String?
+    @State private var requestedItem: UUID?
     private let title: String
     private let template: PromptTemplate
     private let onCopy: (String) -> Bool
 
-    init(prompt: Prompt, onCopy: @escaping (String) -> Bool) {
+    init(prompt: Prompt, initialFieldID: String? = nil, onCopy: @escaping (String) -> Bool) {
         let promptID = prompt.id
         _definitions = Query(
             filter: #Predicate<TemplateVariableDefinition> { $0.promptID == promptID },
             sort: \TemplateVariableDefinition.order
         )
+        self.initialFieldID = initialFieldID
         title = prompt.title
         template = PromptTemplate(prompt.content)
         self.onCopy = onCopy
@@ -36,25 +39,37 @@ struct TemplateFill: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    Text(verbatim: title).font(.headline)
-                }
-                ForEach($fields) { $field in
+            ScrollViewReader { proxy in
+                Form {
                     Section {
-                        if field.variable.isRepeatable {
-                            listEditor($field)
-                        } else {
-                            TextField(tr("输入内容", "Enter a value"), text: $field.items[0].text, axis: .vertical)
-                                .accessibilityLabel(field.label)
+                        Text(verbatim: title).font(.headline)
+                    }
+                    ForEach($fields) { $field in
+                        Section {
+                            if field.variable.isRepeatable {
+                                listEditor($field)
+                            } else {
+                                TextField(tr("输入内容", "Enter a value"), text: $field.items[0].text, axis: .vertical)
+                                    .focused($focusedItem, equals: field.items[0].id)
+                                    .accessibilityLabel(field.label)
+                                    .id(field.items[0].id)
+                                    .onChange(of: requestedItem, initial: true) { _, _ in
+                                        focusIfRequested(field.items[0].id)
+                                    }
+                            }
+                        } header: {
+                            Text(verbatim: field.label).textCase(nil)
                         }
-                    } header: {
-                        Text(verbatim: field.label).textCase(nil)
+                    }
+                    Section(tr("实时预览", "Live Preview")) {
+                        InlinePromptText(content: template.source, values: values, lists: lists, separator: tr("、", ", ")) { fieldID in
+                            requestFocus(fieldID, using: proxy)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                Section(tr("实时预览", "Live Preview")) {
-                    Text(verbatim: preview)
-                        .fixedSize(horizontal: false, vertical: true)
+                .onChange(of: fields.isEmpty) { _, empty in
+                    if !empty, let initialFieldID { requestFocus(initialFieldID, using: proxy) }
                 }
             }
             .scrollDismissesKeyboard(.interactively)
@@ -84,6 +99,19 @@ struct TemplateFill: View {
             .onAppear(perform: loadDefaults)
         }
         .tint(.blue)
+    }
+
+    private func requestFocus(_ fieldID: String, using proxy: ScrollViewProxy) {
+        guard let target = fields.first(where: { $0.id == fieldID })?.items.first else { return }
+        requestedItem = target.id
+        proxy.scrollTo(target.id, anchor: .center)
+    }
+
+    // A Form creates distant rows lazily. Focus once the requested input is mounted.
+    private func focusIfRequested(_ item: UUID) {
+        guard requestedItem == item else { return }
+        requestedItem = nil
+        focusedItem = item
     }
 
     private func loadDefaults() {
@@ -127,6 +155,8 @@ struct TemplateFill: View {
                     .accessibilityLabel(tr("移除\(name)第 \(number) 项", "Remove item \(number) from \(name)"))
                 }
             }
+            .id(item.id)
+            .onChange(of: requestedItem, initial: true) { _, _ in focusIfRequested(item.id) }
         }
         Button {
             guard field.wrappedValue.items.count < limit else { return }
