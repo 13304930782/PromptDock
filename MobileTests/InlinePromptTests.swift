@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import PromptDockMobile
 
@@ -15,6 +16,17 @@ final class InlinePromptTests: XCTestCase {
         let body = String(preview.characters)
         XCTAssertFalse(body.contains("{{年级"))
         XCTAssertTrue(body.hasSuffix("{{原文}}"))
-        XCTAssertEqual(preview.runs.compactMap { $0.link?.lastPathComponent }, ["0", "1", "2"])
+        XCTAssertEqual(preview.runs[\.link].compactMap { $0.0?.lastPathComponent }, ["0", "1", "2"])
+    }
+
+    @MainActor func testPencilAndLabelShareOneStyledLink() async throws {
+        let (blank, _) = InlinePromptText.preview("{{年级}}")
+        XCTAssertEqual(String(blank.characters), "\u{2009}\u{1F589}\u{a0}年级\u{2009}")
+        let icon = try XCTUnwrap(blank.range(of: "\u{1F589}"))
+        XCTAssertNotNil(blank[icon].font)
+        XCTAssertEqual(blank.link?.absoluteString, "promptdock-field://fill/0")
+        XCTAssertEqual(blank.foregroundColor, Color.blue)
+        XCTAssertEqual(blank.backgroundColor, Color.blue.opacity(0.11))
+        XCTAssertEqual(blank.underlineStyle, .single)
     }
 }
