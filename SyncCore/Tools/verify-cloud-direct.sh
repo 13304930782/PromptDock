@@ -3,7 +3,7 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd -P)
 out="${root%/.airbuild/worktree/*}/.airbuild/artifacts/cloud-direct"
-zip="$out/PromptDock-Direct-Cloud-1.2.0-5.zip"
+zip="$out/PromptDock-Direct-Cloud-1.2.0-6.zip"
 tmp=$(mktemp -d "$out/verify.XXXXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 python3 - "$zip" "$tmp" "$root" <<'PY'
@@ -49,7 +49,7 @@ for config, env in [('Debug', 'Development'), ('Release', 'Production')]:
                      ENABLE_APP_SANDBOX='YES', ENABLE_HARDENED_RUNTIME='YES',
                      PRODUCT_BUNDLE_IDENTIFIER='com.banghequ.PromptDock.Direct',
                      PRODUCT_NAME='PromptDock Direct', PROMPTDOCK_CLOUD_ENV=env,
-                     MARKETING_VERSION='1.2.0', CURRENT_PROJECT_VERSION='5').items():
+                     MARKETING_VERSION='1.2.0', CURRENT_PROJECT_VERSION='6').items():
         print(k, settings.get(k))
         assert settings.get(k) == v, k
     flags = settings['SWIFT_ACTIVE_COMPILATION_CONDITIONS'].split()
@@ -77,7 +77,7 @@ contents = Path('Direct.xcarchive/Products/Applications/PromptDock Direct.app/Co
 info = plistlib.loads((contents/'Info.plist').read_bytes())
 for k, v in dict(CFBundleName='PromptDock Direct', CFBundleDisplayName='PromptDock Direct',
                  CFBundleExecutable='PromptDock Direct', CFBundleIdentifier='com.banghequ.PromptDock.Direct',
-                 CFBundleShortVersionString='1.2.0', CFBundleVersion='5', LSMinimumSystemVersion='14.0').items():
+                 CFBundleShortVersionString='1.2.0', CFBundleVersion='6', LSMinimumSystemVersion='14.0').items():
     print(k, info.get(k))
     assert info.get(k) == v, k
 assert 'PromptDockAppGroupIdentifier' not in info and not (contents/'PlugIns').exists()

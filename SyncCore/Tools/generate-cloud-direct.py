@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ARTIFACTS = next(p for p in ROOT.parents if p.name == '.airbuild') / 'artifacts'
 BASE = ARTIFACTS / 'direct-owner/redelivery/PromptDock-Direct-113c154.zip'
 BASE_SHA = 'a3e3e8ac7a1f79a2f83ba0e3382435d87a392c9ed8a0ec8594bb2e1c6a156f0d'
-OUTPUT = ARTIFACTS / 'cloud-direct/PromptDock-Direct-Cloud-1.2.0-5.zip'
+OUTPUT = ARTIFACTS / 'cloud-direct/PromptDock-Direct-Cloud-1.2.0-6.zip'
 CONTAINER = 'iCloud.com.banghequ.PromptDock'
 
 
@@ -29,7 +29,7 @@ def read(path):
 def update_project(project, added):
     text = project.read_text()
     for src, dst, count in [
-        ('CURRENT_PROJECT_VERSION = 4;', 'CURRENT_PROJECT_VERSION = 5;', 2),
+        ('CURRENT_PROJECT_VERSION = 4;', 'CURRENT_PROJECT_VERSION = 6;', 2),
         ('MARKETING_VERSION = 1.1.0;', 'MARKETING_VERSION = 1.2.0;', 2),
         ('PROMPTDOCK_AD_HOC_TRIAL', 'PROMPTDOCK_AD_HOC_TRIAL PROMPTDOCK_CLOUD_DIRECT', 2),
         ('ProvisioningStyle = Automatic;', 'ProvisioningStyle = Automatic; SystemCapabilities = { com.apple.iCloud = { enabled = 1; }; };', 1),
