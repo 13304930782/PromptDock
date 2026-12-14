@@ -80,21 +80,12 @@ struct TemplateFill: View {
                     Button(tr("取消", "Cancel")) { dismiss() }
                 }
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                Button {
+            .promptBottomBar {
+                PromptBottomAction {
                     guard isComplete else { return }
                     if onCopy(preview) { dismiss() }
-                } label: {
-                    Label(tr("复制提示词", "Copy Prompt"), systemImage: "doc.on.doc")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
                 .disabled(!isComplete)
-                .padding(.horizontal)
-                .padding(.vertical, 10)
-                .background(.bar)
             }
             .onAppear(perform: loadDefaults)
         }

@@ -66,7 +66,9 @@ struct LibraryView: View {
                     Button { settings = true } label: { Label(tr("设置", "Settings"), systemImage: "gearshape") }
                 }
             }
-            .safeAreaInset(edge: .bottom) { if !prompts.isEmpty { dock } }
+            .promptBottomBar {
+                if !prompts.isEmpty { LibraryDock(query: $query, searching: $searching) { create = true } }
+            }
             .navigationDestination(for: UUID.self) { id in
                 if let prompt = prompts.first(where: { $0.id == id }) {
                     PromptDetail(prompt: prompt, onEdit: { editing = $0 }) { use(prompt, fieldID: $0) }
@@ -187,20 +189,6 @@ struct LibraryView: View {
         if !search.isEmpty { return tr("没有匹配的提示词。试试标题、分类或正文里的词。", "No matching prompts. Try a title, category, or a word from the prompt.") }
         if filtered { return tr("没有符合筛选条件的提示词。", "No prompts match these filters.") }
         return scope == 1 ? tr("还没有收藏的提示词。", "No favorites yet.") : tr("复制过的提示词会出现在这里。", "Prompts you copy will appear here.")
-    }
-    private var dock: some View {
-        HStack(spacing: 12) {
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField(tr("搜索提示词", "Search Prompts"), text: $query).focused($searching).submitLabel(.search).autocorrectionDisabled()
-                if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }.accessibilityLabel(tr("清除", "Clear")) }
-            }.padding(.horizontal, 16).frame(minHeight: 48).background(Color(uiColor: .secondarySystemGroupedBackground), in: Capsule()).overlay(Capsule().stroke(.quaternary))
-            if searching { Button(tr("完成", "Done")) { searching = false }.frame(minHeight: 44) }
-            else {
-                Button { create = true } label: { Image(systemName: "plus").font(.title2.weight(.medium)).frame(width: 50, height: 50).foregroundStyle(.white).background(.blue, in: Circle()) }
-                    .accessibilityLabel(tr("新建提示词", "New Prompt"))
-            }
-        }.padding(.horizontal, 18).padding(.vertical, 10).background(.bar)
     }
     private func use(_ p: Prompt, fieldID: String?) {
         guard p.modelContext != nil, !p.isDeleted else { return }

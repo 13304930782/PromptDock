@@ -78,15 +78,8 @@ struct PromptDetail: View {
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) {
-            Button { onUse(nil) } label: {
-                let template = PromptTemplate(prompt.content).hasVariables
-                Label(template ? tr("填写变量", "Fill Variables") : tr("复制提示词", "Copy Prompt"), systemImage: template ? "text.cursor" : "doc.on.doc")
-                    .font(.headline).frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent).controlSize(.large)
-            .padding(.horizontal).padding(.vertical, 10)
-            .background(.bar)
+        .promptBottomBar {
+            PromptBottomAction(fill: PromptTemplate(prompt.content).hasVariables) { onUse(nil) }
         }
         .sheet(item: $preview) { request in
             if let version = versions.first(where: { $0.id == request.id }) {
