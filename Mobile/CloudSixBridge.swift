@@ -94,6 +94,15 @@ struct SixWire {
     private var started = false
     private var permitsInitialSignIn = false
     private var inFlight: LegacyProjection.Records = [:]
+    private var zoneSaved = false
+    private var ready = false
+    var onReady: (() -> Void)?
+    var onApplied: (() -> Void)?
+    private func markReady() {
+        guard !ready, zoneSaved, store.cursor != nil else { return }
+        ready = true
+        onReady?()
+    }
     var onStop: ((Error) -> Void)?
 
     init(store: SixStore, container: CKContainer, owner: CKRecord.ID, run: UUID) {
@@ -120,7 +129,11 @@ struct SixWire {
         permitsInitialSignIn = store.cursor == nil
         var config = CKSyncEngine.Configuration(database: container.privateCloudDatabase,
                                                  stateSerialization: store.cursor, delegate: self)
-        config.subscriptionID = wire.zone.zoneName
+        #if os(macOS)
+        config.subscriptionID = wire.zone.zoneName + "-mac"
+        #else
+        config.subscriptionID = wire.zone.zoneName + "-phone"
+        #endif
         config.automaticallySync = true
         let sync = CKSyncEngine(config)
         engine = sync
@@ -131,6 +144,7 @@ struct SixWire {
         if needsZone { queueZone(sync) }
         store.onPending = { [weak self] in self?.reconcile() }
         reconcile()
+        if !needsZone { zoneSaved = true; markReady() }
     }
 
     private func verifyAccount() async throws {
@@ -210,8 +224,9 @@ struct SixWire {
                 reconcile()
             case .stateUpdate(let update):
                 try store.setCursor(update.stateSerialization)
+                markReady()
             case .sentDatabaseChanges(let result):
-                if result.savedZones.contains(where: { $0.zoneID == wire.zone }) { permitsInitialSignIn = false }
+                if result.savedZones.contains(where: { $0.zoneID == wire.zone }) { zoneSaved = true; permitsInitialSignIn = false; markReady() }
                 for failure in result.failedZoneSaves where failure.zone.zoneID == wire.zone {
                     try check(failure.error)
                 }
@@ -284,6 +299,7 @@ struct SixWire {
         }
         if sent { try store.acknowledge(rows) } else { try store.receive(rows) }
         if !fields.isEmpty { try store.putSystemFields(fields) }
+        onApplied?()
     }
 }
 #endif

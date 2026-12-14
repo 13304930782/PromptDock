@@ -205,6 +205,29 @@ final class SixMigrationTests: XCTestCase {
         try assertLibrary(disk, matches: BackupService.decode(copy))
     }
 
+    func testLinkedDeleteRequiresAllReferencesAndOnlyExplicitEventsRemoveRows() throws {
+        let a = try directory(), b = try directory()
+        let left = try open(a), right = try open(b)
+        let sender = try SixStore(left.mainContext, scope: scope)
+        let reader = try SixStore(right.mainContext, scope: scope)
+        try sender.migrate(copy: exportLegacy(in: a))
+        try reader.receive(sender.pending)
+        try sender.acknowledge(sender.pending)
+        XCTAssertThrowsError(try sender.delete(key("prompt")))
+        XCTAssertFalse(sender.isDeleted(key("prompt")))
+        XCTAssertTrue(sender.pending.isEmpty)
+        let names = Set(["prompt", "version", "tag", "variable", "collection"].map { key($0) })
+        try sender.deleteMany(names)
+        XCTAssertEqual(Set(sender.pending.keys), names)
+        try reader.receive([key("prompt"): .tombstone])
+        XCTAssertFalse(reader.isDeleted(key("prompt")))
+        try reader.receive(sender.pending.filter { $0.key != key("prompt") })
+        XCTAssertTrue(reader.deferred.isEmpty)
+        XCTAssertTrue(names.allSatisfy { reader.isDeleted($0) })
+        XCTAssertEqual(try right.mainContext.fetchCount(FetchDescriptor<Prompt>()), 0)
+        XCTAssertEqual(try right.mainContext.fetchCount(FetchDescriptor<PromptCategory>()), 1)
+    }
+
     func testExplicitLeafTombstoneSurvivesReopenAndDoesNotCascadeOrRefill() throws {
         let a = try directory(), b = try directory()
         let copy = try exportLegacy(in: a)

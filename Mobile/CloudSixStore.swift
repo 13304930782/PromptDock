@@ -119,12 +119,18 @@ import SwiftData
         }
         if changed { try commit(next) }
     }
-    func delete(_ key:String) throws {
+    func delete(_ key:String) throws { try deleteMany([key]) }
+    func isDeleted(_ key:String) -> Bool { state.known[key] == .tombstone }
+    func deleteMany(_ keys: Set<String>) throws {
         try capture()
-        guard try local()[key] != nil else { throw Problem.missing }
+        let existing = try local()
+        guard !keys.isEmpty, keys.allSatisfy({ existing[$0] != nil && state.conflicts[$0] == nil && state.deferred[$0] == nil })
+        else { throw Problem.missing }
+        let changes = Rows(uniqueKeysWithValues: keys.map { ($0, Row.tombstone) })
         var next = state
-        next.queue[key] = .tombstone; next.known[key] = .tombstone
-        try commit(next) { try SixApply.stage([key:.tombstone],in:context) }
+        next.queue.merge(changes) { _, new in new }
+        next.known.merge(changes) { _, new in new }
+        try commit(next) { try SixApply.stage(changes, in: context) }
     }
     func acknowledge(_ rows:Rows) throws {
         try capture()
