@@ -1,0 +1,29 @@
+# PromptDock 逐条同步｜隔离验证交接
+
+分支 research/promptdock-syncengine，基于 2641e7c。只供调试；没有改发布入口、正式数据库、开发者权限或签名。不是可安装版。
+
+## 已核对（静态）
+
+- iOS 17 与 Mac Direct 14 的本地 SwiftData 均显式关闭自动镜像。iOS 工程按目录收录 Mobile 与 MobileTests。在临时目录按固定摘要还原 Direct 模板并执行 stage，工程引用且逐字节收录三份新共享文件；调试条件继承 DEBUG 与 PROMPTDOCK_CLOUD_DIRECT。未替换交付包。测试入口目前仅 iOS，不能算 Mac 运行证据。
+- 只读查 Apple 两个应用标识，已开 iCloud，未见 Push Notifications；工程未配对应推送签名权限及手机后台 remote-notification。Apple 列明 Developer ID 支持 CloudKit 和推送，不代表现有签名已有权限。接入前需另行授权、检查两端签名及注册；推送仅作变化提示，不保证即时到达。
+
+## 新写 14 项，运行 0 项
+
+云端构建额度不足，HTTP 402，尚未编译；没有通过率、耗时或实测流量。恢复后先在干净的隔离模拟器只运行以下三个测试类，再单独编译 Mac Direct 调试目标。不得运行 Apple 示例清区准备步骤。
+
+- EngineOutboxProbeTests（6）：临时磁盘库保存后未入队即重开、旧确认与新修改；明确删除意图和重启后防旧消息复活；账户切换、损坏的进度文件；批次部分成功与环境隔离；千条改一个收藏预期只待发一条，检查样例内容小于 1024 字节，不含网络开销；两份临时库手递 CKRecord，分类迟到、坏记录、重复接收和回改。
+- RecordConflictProbeTests（4）：离线删除与并改、正文冲突保留另一份、损坏和身份不符、收藏与正文分开合并。只在共同基线下验证并发，恢复副本暂存内存。
+- LegacyProjectionProbeTests（4）：六类同 UUID、去除默认值及重放，删除历史，非法引用与重复键，旧端迟写。旧快照仅为输入；未见过的键可加入，已见键的不同内容隔离，缺行不推断删除。未做断点落盘、双机同时迁移或跨行冲突处理。
+
+## 不能切换的原因
+
+1. 使用真实 SwiftData 模型、CKSyncEngine 待办类型和非原子批次，但没有启动联网引擎；手递记录不证明自动订阅、调度、重试或后台唤醒。仅测试提示词的逐条落库；没有用全量 reconcile 处理增量。
+2. 重开靠扫描提示词，确认时改写本地账本，不适合作为大库常规路径。删除意图与保存分开，未确认新增后立即删除、撤销、快捷操作、批量及恢复入口仍需验证。还需防同会话乱序和旧服务端版本覆盖，持久化待处理依赖、冲突及引擎进度。未确认这些之前不得接入真实数据。
+3. 后续仅在获准的开发隔离区验证真实收发、漏推送前台补拉、限流和令牌失效。迁移须先验证可恢复备份、引用、身份、私有字段、旧端迟写与重启；回退停引擎，保留本地新增和待发，不回灌旧库。最后同账号双设备验收不点重试的新增、改删和恢复联网，另测不同账号隔离。未通过不交签名包。
+
+Apple 官方依据：
+https://developer.apple.com/documentation/cloudkit/cksyncengine
+https://developer.apple.com/documentation/cloudkit/cksyncengine-5sie5/recordzonechangebatch/init(recordstosave:recordidstodelete:atomicbyzone:)
+https://developer.apple.com/help/account/reference/supported-capabilities-macos/
+https://developer.apple.com/videos/play/wwdc2023/10188/
+https://github.com/apple/sample-cloudkit-sync-engine
