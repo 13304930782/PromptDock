@@ -1,0 +1,2714 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {
+
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@, item %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, item %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，第 %lld 项"
+          }
+        }
+      }
+    },
+    "%@，第 %lld 项" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@，第 %2$lld 项"
+          }
+        }
+      }
+    },
+    "%lld" : {
+
+    },
+    "%lld prompts" : {
+
+    },
+    "%lld variables" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个变量"
+          }
+        }
+      }
+    },
+    "%lld variables detected, including %lld repeatable." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Variables: %1$lld · Repeatable: %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已识别 %1$lld 个变量，其中 %2$lld 个可重复。"
+          }
+        }
+      }
+    },
+    "%lld 个变量" : {
+
+    },
+    "%lld/%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "Add an item to “%@”" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为“%@”添加一项"
+          }
+        }
+      }
+    },
+    "App Language" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "界面语言"
+          }
+        }
+      }
+    },
+    "Back" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回"
+          }
+        }
+      }
+    },
+    "Back to Quick Search" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回快捷搜索"
+          }
+        }
+      }
+    },
+    "Copied to clipboard" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已复制到剪贴板"
+          }
+        }
+      }
+    },
+    "Couldn’t copy to the clipboard. Try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能复制到剪贴板。请重试。"
+          }
+        }
+      }
+    },
+    "Create a prompt in your library to get started." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先在资料库中新建一条提示词。"
+          }
+        }
+      }
+    },
+    "Enter a value" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入内容"
+          }
+        }
+      }
+    },
+    "Enter at least one item for “%@”." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请为“%@”至少填写一项。"
+          }
+        }
+      }
+    },
+    "Esc Close" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esc 关闭"
+          }
+        }
+      }
+    },
+    "Fill or remove each item for “%@”." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请填完或移除“%@”中的空白项。"
+          }
+        }
+      }
+    },
+    "Last updated: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新时间：%@"
+          }
+        }
+      }
+    },
+    "No Matching Prompts" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有匹配的提示词"
+          }
+        }
+      }
+    },
+    "Open the variable guide" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看变量用法"
+          }
+        }
+      }
+    },
+    "Prompt Body" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正文"
+          }
+        }
+      }
+    },
+    "Quick Search" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快捷搜索"
+          }
+        }
+      }
+    },
+    "Recently Copied" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近复制"
+          }
+        }
+      }
+    },
+    "Remove Item %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除第 %lld 项"
+          }
+        }
+      }
+    },
+    "Remove item %lld from “%@”" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除“%2$@”的第 %1$lld 项"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove item %1$lld from “%2$@”"
+          }
+        }
+      }
+    },
+    "Startup & Access" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动与访问"
+          }
+        }
+      }
+    },
+    "Tab to Move · ↩ Copy · Esc Back" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab 切换 · ↩ 复制 · Esc 返回"
+          }
+        }
+      }
+    },
+    "Try a title, category, or a word from the prompt." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "试试提示词的标题、分类或正文里的词。"
+          }
+        }
+      }
+    },
+    "Type to search your prompts." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入关键词查找提示词。"
+          }
+        }
+      }
+    },
+    "Use the arrow keys to select, Return to copy, or Escape to close." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用方向键选择，按回车键复制，或按 Esc 关闭。"
+          }
+        }
+      }
+    },
+    "Use the arrow keys to select, Return to fill variables, or Escape to close." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用方向键选择，按回车键填写变量，或按 Esc 关闭。"
+          }
+        }
+      }
+    },
+    "Variable Guide" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "变量用法"
+          }
+        }
+      }
+    },
+    "Variables" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "变量"
+          }
+        }
+      }
+    },
+    "↑↓ Select · ↩ Copy · Esc Close" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↑↓ 选择 · ↩ 复制 · Esc 关闭"
+          }
+        }
+      }
+    },
+    "↑↓ Select · ↩ Fill · Esc Close" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↑↓ 选择 · ↩ 填写 · Esc 关闭"
+          }
+        }
+      }
+    },
+    "↩" : {
+
+    },
+    "A backup includes prompts, favorites, categories, order, emoji, and local category images." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份包含提示词、收藏状态、分类、排序、Emoji 和本地分类图片。"
+          }
+        }
+      }
+    },
+    "A category with this name already exists." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已存在同名分类。"
+          }
+        }
+      }
+    },
+    "A safety backup of the previous data was saved locally." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原有数据的安全备份已保存在本机。"
+          }
+        }
+      }
+    },
+    "A version appears after you save a change." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存修改后会出现版本。"
+          }
+        }
+      }
+    },
+    "Add" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加"
+          }
+        }
+      }
+    },
+    "Add an item to %@" : {
+
+    },
+    "Add Category" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加分类"
+          }
+        }
+      }
+    },
+    "Add Item" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加一项"
+          }
+        }
+      }
+    },
+    "Add or Remove from Favorites (Shift-Command-F)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加或取消收藏（Shift-Command-F）"
+          }
+        }
+      }
+    },
+    "Add Prompt" : {
+
+    },
+    "Add to Favorites" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加到收藏"
+          }
+        }
+      }
+    },
+    "AI" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI"
+          }
+        }
+      }
+    },
+    "AI credentials in Keychain" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 凭据保存在钥匙串"
+          }
+        }
+      }
+    },
+    "AI Settings…" : {
+
+    },
+    "AI Template Assistant" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 模板助手"
+          }
+        }
+      }
+    },
+    "AI 模板助手" : {
+
+    },
+    "AI 生成的模板" : {
+
+    },
+    "AI 设置…" : {
+
+    },
+    "AI-generated template" : {
+
+    },
+    "All Prompts" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有提示词"
+          }
+        }
+      }
+    },
+    "API Address" : {
+
+    },
+    "API Key or access token (optional)" : {
+
+    },
+    "API Key 或访问令牌（可选）" : {
+
+    },
+    "API 地址" : {
+
+    },
+    "Appearance" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外观"
+          }
+        }
+      }
+    },
+    "Back to Search Results" : {
+
+    },
+    "Backup Exported" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份已导出"
+          }
+        }
+      }
+    },
+    "Both quick-access methods are off. Open PromptDock normally to return to Settings." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "菜单栏和全局快搜均已关闭。请正常打开 PromptDock 以返回设置。"
+          }
+        }
+      }
+    },
+    "Built-in categories cannot be changed." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内置分类不能更改。"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        }
+      }
+    },
+    "Categories" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分类"
+          }
+        }
+      }
+    },
+    "Category" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分类"
+          }
+        }
+      }
+    },
+    "Category emoji and images" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分类 Emoji 和图片"
+          }
+        }
+      }
+    },
+    "Category Name" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分类名称"
+          }
+        }
+      }
+    },
+    "Choose a prompt from the list to view its contents." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从列表中选择一个提示词以查看内容。"
+          }
+        }
+      }
+    },
+    "Choose an image smaller than 20 MB." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择小于 20 MB 的图片。"
+          }
+        }
+      }
+    },
+    "Choose Emoji…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择 Emoji…"
+          }
+        }
+      }
+    },
+    "Choose Image…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择图片…"
+          }
+        }
+      }
+    },
+    "Choose one emoji from the macOS character palette." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 macOS 字符检视器中选择一个 Emoji。"
+          }
+        }
+      }
+    },
+    "Clear Search" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除搜索"
+          }
+        }
+      }
+    },
+    "Coding" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编程"
+          }
+        }
+      }
+    },
+    "Collection name" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "集合名称"
+          }
+        }
+      }
+    },
+    "Collections" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "集合"
+          }
+        }
+      }
+    },
+    "Collections save a search, favorite filter, or tag combination." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "集合可以保存搜索、收藏筛选或标签组合。"
+          }
+        }
+      }
+    },
+    "Complete the variables in “%@”, then copy the finished prompt." : {
+
+    },
+    "Conflicts with a macOS system shortcut" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与 macOS 系统快捷键冲突"
+          }
+        }
+      }
+    },
+    "Conflicts with a PromptDock shortcut" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与 PromptDock 快捷键重复"
+          }
+        }
+      }
+    },
+    "Connection" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接设置"
+          }
+        }
+      }
+    },
+    "Content" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内容"
+          }
+        }
+      }
+    },
+    "Continue Editing" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续编辑"
+          }
+        }
+      }
+    },
+    "Copied" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已复制"
+          }
+        }
+      }
+    },
+    "Copies a PromptDock prompt to the clipboard." : {
+
+    },
+    "Copy" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制"
+          }
+        }
+      }
+    },
+    "Copy Error Details" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制错误详情"
+          }
+        }
+      }
+    },
+    "Copy faster next time" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下次可以更快复制"
+          }
+        }
+      }
+    },
+    "Copy for AI" : {
+
+    },
+    "Copy Prompt" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制提示词"
+          }
+        }
+      }
+    },
+    "Copy Prompt (Shift-Command-C)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制提示词（Shift-Command-C）"
+          }
+        }
+      }
+    },
+    "Copy Result" : {
+
+    },
+    "Copy Template" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制模板"
+          }
+        }
+      }
+    },
+    "Copy the guide and requirement for ChatGPT, DeepSeek, or another AI" : {
+
+    },
+    "Create a category to organize your prompts." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建分类来整理你的提示词。"
+          }
+        }
+      }
+    },
+    "Create tags to organize prompts across categories." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建标签，将提示词组织到不同分类之间。"
+          }
+        }
+      }
+    },
+    "Create your first prompt to start building your AI workflow library." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建第一个提示词，开始构建你的 AI 工作流资料库。"
+          }
+        }
+      }
+    },
+    "Credential is stored in macOS Keychain" : {
+
+    },
+    "DeepSeek API Key" : {
+
+    },
+    "DeepSeek Key 仅保存在此 Mac 的钥匙串。自定义服务必须兼容 OpenAI 的 /chat/completions 响应格式；仅 localhost 可使用 HTTP。测试连接会发送一条很短的请求。" : {
+
+    },
+    "Delete" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除"
+          }
+        }
+      }
+    },
+    "Delete “%@”" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除“%@”"
+          }
+        }
+      }
+    },
+    "Delete Category" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除分类"
+          }
+        }
+      }
+    },
+    "Delete Category?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除分类？"
+          }
+        }
+      }
+    },
+    "Delete collection %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除集合 %@"
+          }
+        }
+      }
+    },
+    "Delete Credential" : {
+
+    },
+    "Delete Prompt" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除提示词"
+          }
+        }
+      }
+    },
+    "Delete Prompt?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除提示词？"
+          }
+        }
+      }
+    },
+    "Delete tag %@" : {
+
+    },
+    "Discard Changes" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放弃更改"
+          }
+        }
+      }
+    },
+    "Discard unsaved changes?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要放弃未保存的更改吗？"
+          }
+        }
+      }
+    },
+    "Done" : {
+
+    },
+    "Drag categories to reorder" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖动分类可调整顺序"
+          }
+        }
+      }
+    },
+    "Drag rows to reorder. Right-click a custom category to rename or delete it." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖动分类行可调整顺序；右键点按自定义分类可以重命名或删除。"
+          }
+        }
+      }
+    },
+    "Drag to reorder categories" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖动以调整分类顺序"
+          }
+        }
+      }
+    },
+    "Drag to reorder. Right-click to rename or delete." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖动可调整顺序，右键点按可重命名或删除。"
+          }
+        }
+      }
+    },
+    "Edit" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑"
+          }
+        }
+      }
+    },
+    "Edit Category" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑分类"
+          }
+        }
+      }
+    },
+    "Edit Prompt" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑提示词"
+          }
+        }
+      }
+    },
+    "Edit Prompt (Command-E)" : {
+
+    },
+    "Emoji" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emoji"
+          }
+        }
+      }
+    },
+    "Enable global quick search" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启用全局快速搜索"
+          }
+        }
+      }
+    },
+    "Enable online AI generation" : {
+
+    },
+    "English" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English"
+          }
+        }
+      }
+    },
+    "Enter %@" : {
+
+    },
+    "Enter a category name." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入分类名称。"
+          }
+        }
+      }
+    },
+    "Enter a requirement to generate a template with the configured AI, or copy the guide for use in another AI." : {
+
+    },
+    "Enter a value for “%@”." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请填写“%@”。"
+          }
+        }
+      }
+    },
+    "Example: Review these files: {{filename[]}}" : {
+
+    },
+    "Export Backup…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导出备份…"
+          }
+        }
+      }
+    },
+    "Favorite" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收藏"
+          }
+        }
+      }
+    },
+    "Favorites" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收藏"
+          }
+        }
+      }
+    },
+    "Fill and Copy" : {
+
+    },
+    "Fill Variables" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "填写变量"
+          }
+        }
+      }
+    },
+    "Follow System" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跟随系统"
+          }
+        }
+      }
+    },
+    "For example: Review a variable number of student essay files…" : {
+
+    },
+    "General" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通用"
+          }
+        }
+      }
+    },
+    "Generate with AI" : {
+
+    },
+    "Generated Template" : {
+
+    },
+    "Generating template…" : {
+
+    },
+    "Global Quick Search" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全局快速搜索"
+          }
+        }
+      }
+    },
+    "Global quick search is off" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全局快速搜索已关闭"
+          }
+        }
+      }
+    },
+    "Guide" : {
+
+    },
+    "History" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "历史记录"
+          }
+        }
+      }
+    },
+    "https://api.example.com/v1" : {
+
+    },
+    "Icon" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图标"
+          }
+        }
+      }
+    },
+    "Icon Type" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图标类型"
+          }
+        }
+      }
+    },
+    "Import Backup…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入备份…"
+          }
+        }
+      }
+    },
+    "Import Complete" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入完成"
+          }
+        }
+      }
+    },
+    "Import PromptDock Backup?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入 PromptDock 备份？"
+          }
+        }
+      }
+    },
+    "Imported %lld prompts and %lld categories." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已导入 %1$lld 条提示词和 %2$lld 个分类。"
+          }
+        }
+      }
+    },
+    "Include Command, Option, or Control and another key" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需包含 Command、Option 或 Control，并配合另一个按键"
+          }
+        }
+      }
+    },
+    "Item %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 项"
+          }
+        }
+      }
+    },
+    "Language" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语言"
+          }
+        }
+      }
+    },
+    "Library" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "资料库"
+          }
+        }
+      }
+    },
+    "Live Preview" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时预览"
+          }
+        }
+      }
+    },
+    "Local Backup" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地备份"
+          }
+        }
+      }
+    },
+    "Local Image" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地图片"
+          }
+        }
+      }
+    },
+    "Merge with Current Data" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与当前数据合并"
+          }
+        }
+      }
+    },
+    "Model" : {
+
+    },
+    "model-name" : {
+
+    },
+    "Move through search results" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速切换搜索结果"
+          }
+        }
+      }
+    },
+    "New Category" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建分类"
+          }
+        }
+      }
+    },
+    "New Prompt" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建提示词"
+          }
+        }
+      }
+    },
+    "New Prompt (Command-N)" : {
+
+    },
+    "New tag" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建标签"
+          }
+        }
+      }
+    },
+    "Next Search Result" : {
+
+    },
+    "Next Search Result (Command-G)" : {
+
+    },
+    "No account" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无账号"
+          }
+        }
+      }
+    },
+    "No analytics or advertising" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无分析或广告"
+          }
+        }
+      }
+    },
+    "No cloud sync" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无云同步"
+          }
+        }
+      }
+    },
+    "No Prompts" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无提示词"
+          }
+        }
+      }
+    },
+    "No Prompts in This Category" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此分类中暂无提示词"
+          }
+        }
+      }
+    },
+    "No prompts match “%@”." : {
+
+    },
+    "No Results" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有结果"
+          }
+        }
+      }
+    },
+    "No Saved Versions" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无已保存版本"
+          }
+        }
+      }
+    },
+    "No stored credential" : {
+
+    },
+    "No system conflict detected" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未检测到系统冲突"
+          }
+        }
+      }
+    },
+    "No Tracking" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无跟踪"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好"
+          }
+        }
+      }
+    },
+    "Online generation is disabled" : {
+
+    },
+    "Online generation: %@" : {
+
+    },
+    "Only after you confirm online generation does PromptDock send the current requirement and template syntax guide to the selected provider. Saved prompts, categories, and local images are not included. The provider’s privacy terms apply." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有你确认在线生成后，PromptDock 才会把当前需求和模板语法手册发送给所选服务商。已保存的提示词、分类和本地图片不会包含在请求中，且请求适用服务商的隐私条款。"
+          }
+        }
+      }
+    },
+    "Open at Login" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录时打开"
+          }
+        }
+      }
+    },
+    "Open PromptDock and create a prompt to show it here." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 PromptDock 并创建提示词，即可在此显示。"
+          }
+        }
+      }
+    },
+    "Open the template variables guide" : {
+
+    },
+    "Opening PromptDock…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在打开 PromptDock…"
+          }
+        }
+      }
+    },
+    "Optional AI Template Assistant" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可选 AI 模板助手"
+          }
+        }
+      }
+    },
+    "Options" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选项"
+          }
+        }
+      }
+    },
+    "Press and drag a category row up or down." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住分类行并向上或向下拖动。"
+          }
+        }
+      }
+    },
+    "Press Command-G for the next result and Shift-Command-G for the previous one." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按 Command-G 切换到下一个结果，按 Shift-Command-G 返回上一个结果。"
+          }
+        }
+      }
+    },
+    "Press Shift-Command-C to copy the selected prompt." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按 Shift-Command-C 即可复制当前选中的提示词。"
+          }
+        }
+      }
+    },
+    "Preview" : {
+
+    },
+    "Previous Search Result" : {
+
+    },
+    "Previous Search Result (Shift-Command-G)" : {
+
+    },
+    "Privacy" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私"
+          }
+        }
+      }
+    },
+    "Prompt" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提示词"
+          }
+        }
+      }
+    },
+    "Prompt Content" : {
+
+    },
+    "Prompt requirement" : {
+
+    },
+    "Prompt Title" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提示词标题"
+          }
+        }
+      }
+    },
+    "PromptDock" : {
+
+    },
+    "PromptDock checks macOS shortcuts and registration conflicts, but other apps may use shortcuts that macOS does not expose." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PromptDock 会检查 macOS 快捷键和注册冲突，但其他应用可能使用 macOS 未公开的快捷键。"
+          }
+        }
+      }
+    },
+    "PromptDock Could Not Open Its Library" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PromptDock 无法打开资料库"
+          }
+        }
+      }
+    },
+    "PromptDock could not prepare this image." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PromptDock 无法处理此图片。"
+          }
+        }
+      }
+    },
+    "PromptDock could not read this image." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PromptDock 无法读取此图片。"
+          }
+        }
+      }
+    },
+    "PromptDock keeps up to 50 previous versions per prompt. Open a prompt and choose History to preview or restore one." : {
+
+    },
+    "PromptDock Prompt" : {
+
+    },
+    "PromptDock stores this information locally and does not upload it." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PromptDock 将这些信息保存在本机，不会主动上传。"
+          }
+        }
+      }
+    },
+    "PromptDock will send this requirement and the template syntax guide to %@. Your saved prompt library will not be sent." : {
+
+    },
+    "PromptDock 会把当前需求和模板语法手册发送给 %@。不会发送已保存的提示词资料库。" : {
+
+    },
+    "Prompts and categories" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提示词和分类"
+          }
+        }
+      }
+    },
+    "Prompts in “%@” will be kept and moved to another category." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”中的提示词会被保留，并移动到其他分类。"
+          }
+        }
+      }
+    },
+    "Prompts in this category will use the new name." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个分类中的提示词将使用新名称。"
+          }
+        }
+      }
+    },
+    "Prompts in this section will appear here." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此区域中的提示词会显示在这里。"
+          }
+        }
+      }
+    },
+    "Prompts, categories, local images, and backups stay on this Mac." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提示词、分类、本地图片和备份保存在这台 Mac 上。"
+          }
+        }
+      }
+    },
+    "Provider" : {
+
+    },
+    "Quick Access" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速访问"
+          }
+        }
+      }
+    },
+    "Quit PromptDock" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出 PromptDock"
+          }
+        }
+      }
+    },
+    "Remove Item" : {
+
+    },
+    "Remove item %lld from %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Remove item %1$lld from %2$@"
+          }
+        }
+      }
+    },
+    "Rename" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重命名"
+          }
+        }
+      }
+    },
+    "Rename Category" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重命名分类"
+          }
+        }
+      }
+    },
+    "Repeatable" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可重复"
+          }
+        }
+      }
+    },
+    "Replace Current Data" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "替换当前数据"
+          }
+        }
+      }
+    },
+    "Replace Image…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "替换图片…"
+          }
+        }
+      }
+    },
+    "Restore Default ⇧⌘P" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复默认 ⇧⌘P"
+          }
+        }
+      }
+    },
+    "Restore This Version" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复此版本"
+          }
+        }
+      }
+    },
+    "Retry" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试"
+          }
+        }
+      }
+    },
+    "Reuse one prompt with variables" : {
+
+    },
+    "Save" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存"
+          }
+        }
+      }
+    },
+    "Save Smart Collection" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存智能集合"
+          }
+        }
+      }
+    },
+    "Save to Keychain" : {
+
+    },
+    "Search Prompts" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索提示词"
+          }
+        }
+      }
+    },
+    "Search result %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Search result %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "Search text (optional)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索文本（可选）"
+          }
+        }
+      }
+    },
+    "Select a Prompt" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择一个提示词"
+          }
+        }
+      }
+    },
+    "Send and Generate Template" : {
+
+    },
+    "Send to AI?" : {
+
+    },
+    "Shortcut" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快捷键"
+          }
+        }
+      }
+    },
+    "Shortcuts" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快捷键"
+          }
+        }
+      }
+    },
+    "Show Data Folder in Finder" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Finder 中显示数据文件夹"
+          }
+        }
+      }
+    },
+    "Show PromptDock in the menu bar" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在菜单栏显示 PromptDock"
+          }
+        }
+      }
+    },
+    "Shows a recent or favorite prompt for quick copying." : {
+
+    },
+    "Simplified Chinese" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "简体中文"
+          }
+        }
+      }
+    },
+    "Smart Collections" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "智能集合"
+          }
+        }
+      }
+    },
+    "Status" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "状态"
+          }
+        }
+      }
+    },
+    "Stored on This Mac" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存储在此 Mac"
+          }
+        }
+      }
+    },
+    "System Backups" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统备份"
+          }
+        }
+      }
+    },
+    "Tab to move · Return to copy · Esc to go back" : {
+
+    },
+    "Tab 切换 · Return 复制 · Esc 返回" : {
+
+    },
+    "Tags" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标签"
+          }
+        }
+      }
+    },
+    "Teaching" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "教学"
+          }
+        }
+      }
+    },
+    "Template copied. Replace its variables before use." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模板已复制，请在使用前替换其中的变量。"
+          }
+        }
+      }
+    },
+    "Template Variables Guide" : {
+
+    },
+    "Test Connection" : {
+
+    },
+    "The backup contains a prompt with a missing title, category, or content." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份中有提示词缺少标题、分类或正文。"
+          }
+        }
+      }
+    },
+    "The backup contains an invalid category." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份中包含无效分类。"
+          }
+        }
+      }
+    },
+    "The backup contains duplicate category identifiers." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份中包含重复的分类标识符。"
+          }
+        }
+      }
+    },
+    "The backup contains duplicate prompt identifiers." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份中包含重复的提示词标识符。"
+          }
+        }
+      }
+    },
+    "The backup contains more items than PromptDock can safely import." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份中的项目过多，PromptDock 无法安全导入。"
+          }
+        }
+      }
+    },
+    "The backup contains more than one category named “%@”." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份中包含多个名为“%1$@”的分类。"
+          }
+        }
+      }
+    },
+    "The backup is larger than 100 MB." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份文件超过 100 MB。"
+          }
+        }
+      }
+    },
+    "The DeepSeek key stays in this Mac’s Keychain. A custom service must support the OpenAI-compatible /chat/completions format; HTTP is allowed only for localhost. Testing sends one short request." : {
+
+    },
+    "The icon for “%@” is not a single emoji or character." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”的图标不是单个 Emoji 或字符。"
+          }
+        }
+      }
+    },
+    "The icon is stored only on this Mac. PromptDock does not upload it." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图标仅保存在此 Mac，PromptDock 不会上传。"
+          }
+        }
+      }
+    },
+    "The local image for “%@” is missing or invalid." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”的本地图片缺失或无效。"
+          }
+        }
+      }
+    },
+    "The result is not saved automatically. Review its variables and fixed instructions before copying it into a new prompt." : {
+
+    },
+    "The selected file is larger than %@." : {
+
+    },
+    "This backup contains %lld prompts and %lld categories. Replacing first saves an automatic safety backup on this Mac." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此备份包含 %1$lld 条提示词和 %2$lld 个分类。替换前会先在这台 Mac 上自动保存一份安全备份。"
+          }
+        }
+      }
+    },
+    "This backup uses unsupported format version %lld." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此备份使用了不支持的格式版本 %1$lld。"
+          }
+        }
+      }
+    },
+    "This shortcut could not be registered" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法注册此快捷键"
+          }
+        }
+      }
+    },
+    "This will permanently delete “%@”. This action cannot be undone." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将永久删除“%@”。此操作无法撤销。"
+          }
+        }
+      }
+    },
+    "Time Machine, disk synchronization, and other macOS backups are controlled by your system settings." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time Machine、磁盘同步和其他 macOS 备份由你的系统设置决定。"
+          }
+        }
+      }
+    },
+    "Title" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标题"
+          }
+        }
+      }
+    },
+    "Try a title, category, or phrase from the prompt." : {
+
+    },
+    "Type shortcut…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请按下快捷键…"
+          }
+        }
+      }
+    },
+    "Type to search · ↑↓ to move · Return to copy" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入搜索 · ↑↓ 移动 · 回车复制"
+          }
+        }
+      }
+    },
+    "Unable to Change Login Setting" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法更改登录设置"
+          }
+        }
+      }
+    },
+    "Unable to Complete Action" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法完成操作"
+          }
+        }
+      }
+    },
+    "Unable to Complete Backup" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法完成备份操作"
+          }
+        }
+      }
+    },
+    "Unable to Copy" : {
+
+    },
+    "Unable to Load History" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载历史记录"
+          }
+        }
+      }
+    },
+    "Unable to Restore" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法恢复"
+          }
+        }
+      }
+    },
+    "Unable to Save" : {
+
+    },
+    "Unable to Save Prompt" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存提示词"
+          }
+        }
+      }
+    },
+    "Unable to Use Image" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法使用图片"
+          }
+        }
+      }
+    },
+    "Uncategorized" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未分类"
+          }
+        }
+      }
+    },
+    "Unfavorite" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消收藏"
+          }
+        }
+      }
+    },
+    "Updated %@" : {
+
+    },
+    "Use {{name}} for one value, or {{filename[]}} for a repeatable list with an Add button." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用 {{名称}} 插入变量，用 {{文件名[]}} 插入可重复变量。"
+          }
+        }
+      }
+    },
+    "Use Default Emoji" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用默认 Emoji"
+          }
+        }
+      }
+    },
+    "Version History" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本历史"
+          }
+        }
+      }
+    },
+    "View Prompt History" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看提示词历史记录"
+          }
+        }
+      }
+    },
+    "Write fixed content once, then fill changing parts when you copy. Filling and copying stay on this Mac; only confirmed online AI requests send the current requirement." : {
+
+    },
+    "Writing" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写作"
+          }
+        }
+      }
+    },
+    "You’ll fill these variables before copying." : {
+
+    },
+    "Your existing data was not changed. Retry, or copy the details if you need help." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现有数据没有被更改。请重试；如需帮助，可复制错误详情。"
+          }
+        }
+      }
+    },
+    "Your local PromptDock backup was saved successfully." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PromptDock 本地备份已成功保存。"
+          }
+        }
+      }
+    },
+    "为%@添加一项" : {
+
+    },
+    "使用 AI 生成" : {
+
+    },
+    "例如：根据多个学生作文文件生成逐份批改意见……" : {
+
+    },
+    "凭证已存入 macOS 钥匙串" : {
+
+    },
+    "删除凭证" : {
+
+    },
+    "发送并生成模板" : {
+
+    },
+    "发送给 AI？" : {
+
+    },
+    "取消" : {
+
+    },
+    "可重复" : {
+
+    },
+    "启用在线 AI 生成" : {
+
+    },
+    "固定内容只写一次，复制时再填写会变化的部分。填写与复制在此 Mac 上完成；仅当你确认使用在线 AI 时才会发送当前需求。" : {
+
+    },
+    "在线生成：%@" : {
+
+    },
+    "在线生成尚未启用" : {
+
+    },
+    "填写变量" : {
+
+    },
+    "填写后复制" : {
+
+    },
+    "填写并复制" : {
+
+    },
+    "复制" : {
+
+    },
+    "复制前会请你填写这些变量。" : {
+
+    },
+    "复制手册和需求，然后粘贴到 ChatGPT、DeepSeek 或其他 AI" : {
+
+    },
+    "复制提示词" : {
+
+    },
+    "复制结果" : {
+
+    },
+    "复制给 AI" : {
+
+    },
+    "存入钥匙串" : {
+
+    },
+    "完成“%@”中的变量，然后复制最终提示词。" : {
+
+    },
+    "实时预览" : {
+
+    },
+    "尚未保存凭证" : {
+
+    },
+    "已复制" : {
+
+    },
+    "已识别 %lld 个变量，其中 %lld 个可重复。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "已识别 %1$lld 个变量，其中 %2$lld 个可重复。"
+          }
+        }
+      }
+    },
+    "打开模板变量操作手册" : {
+
+    },
+    "提示词需求" : {
+
+    },
+    "操作手册" : {
+
+    },
+    "服务提供方" : {
+
+    },
+    "模型" : {
+
+    },
+    "模板变量操作手册" : {
+
+    },
+    "正在生成模板…" : {
+
+    },
+    "测试连接" : {
+
+    },
+    "添加一项" : {
+
+    },
+    "生成结果" : {
+
+    },
+    "用变量复用一条提示词" : {
+
+    },
+    "示例：请批改这些文件：{{文件名[]}}" : {
+
+    },
+    "移除%@的第 %lld 项" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "移除%1$@的第 %2$lld 项"
+          }
+        }
+      }
+    },
+    "移除这一项" : {
+
+    },
+    "第 %lld 项" : {
+
+    },
+    "结果不会自动保存。请先检查变量和固定要求，再复制到新提示词中。" : {
+
+    },
+    "请填写“%@”。" : {
+
+    },
+    "输入 {{名称}} 创建普通变量；输入 {{文件名[]}} 创建可用加号扩展的重复项。" : {
+
+    },
+    "输入%@" : {
+
+    },
+    "输入需求后，可以直接调用已配置的 AI 生成模板，也可以只复制手册，粘贴到其他 AI。" : {
+
+    },
+    "返回搜索结果" : {
+
+    },
+    "连接设置" : {
+
+    },
+    "Use tags to organize prompts across categories." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用标签归类不同分类下的提示词。"
+          }
+        }
+      }
+    },
+    "Save a search or filter as a collection." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将常用搜索或筛选条件保存为集合。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

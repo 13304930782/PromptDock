@@ -1,0 +1,638 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		77B9DDDCE052DBD7363D8646 /* Phase1Models.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = C2CF39C003014DD57D6137FE /* Phase1Models.swift */;
+		};
+		8E67B1C42E379BFE2A6CF9C4 /* Prompt.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 833FD8AD6945F119D5B848B5 /* Prompt.swift */;
+		};
+		0077F5CABBE7F30F6AB1F578 /* PromptCategory.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 25F765A9929E1A0A2BBF8DA8 /* PromptCategory.swift */;
+		};
+		6EDA18C6B0CD457CFEEC6B94 /* PromptTemplate.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = D4342964F928B65CF5CB2DD3 /* PromptTemplate.swift */;
+		};
+		600F17E60A609F7B2DC6C10E /* WidgetPromptSnapshot.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 3F9CFB7739DA9575DEB538C3 /* WidgetPromptSnapshot.swift */;
+		};
+		5C5ED9A74FFF098AE402B25D /* AppLanguage.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 4E0BE0BA961DB34721321415 /* AppLanguage.swift */;
+		};
+		ADE2CC729D46A687296163F9 /* AirCrashReports.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = DFA6804FE11BF7219D995214 /* AirCrashReports.swift */;
+		};
+		D97824D6CB4D972710BA936A /* AirDeviceProof.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 1770638B85A1BE55471898E3 /* AirDeviceProof.swift */;
+		};
+		3135BC5211401B61D3A24848 /* AppFeedback.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 4E3C6336672537C39B022D6F /* AppFeedback.swift */;
+		};
+		184EAEAD4E260C5B84926877 /* BackupService.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = A9FE0622A9F5103A1B641E8A /* BackupService.swift */;
+		};
+		36EB0EF64BF3C0FEE3B3E7C7 /* BackupPanel.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 784C95A357052B469CADC4A0 /* BackupPanel.swift */;
+		};
+		4A9E4CCC91DE8DDBC881BE19 /* BackupArchive.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 093D2E31C9A5093FFB2AA227 /* BackupArchive.swift */;
+		};
+		C8CB446838E20F5B72336EDB /* LocalSafetyCopy.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 2DBD9E57CFD35CA9DC318702 /* LocalSafetyCopy.swift */;
+		};
+		716B648BB93871CD88630AE4 /* PortableBackup.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 2C58982680292853677D276B /* PortableBackup.swift */;
+		};
+		F5F5C415D4F36EC975D07140 /* DataSafety.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 4421ACFA3AC8942C737ECAD7 /* DataSafety.swift */;
+		};
+		923B5D9B4FD1C0F3D5F869EA /* PromptSearchService.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 8F00B1CBC0AD7E7B57633191 /* PromptSearchService.swift */;
+		};
+		9DC3143A1709481B89EA829C /* Localizable.xcstrings in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = 30CF4EB91849251C1B799696 /* Localizable.xcstrings */;
+		};
+		0661FF33C3F8A76FA585BB35 /* PrivacyInfo.xcprivacy in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = DB2963A0D78945245DD07C78 /* PrivacyInfo.xcprivacy */;
+		};
+		24B030B823834074C7DE8060 /* AppIcon.icon in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = 1954A231A4951DDD05209081 /* AppIcon.icon */;
+		};
+		7225DEF526ED1628FCE0E504 /* Assets.xcassets in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = E5BBB1C4DBC47CB0ACB2A0F8 /* Assets.xcassets */;
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D799BAE6088A90139B415FCC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 98F54143AB4E86B28C3AFEE0;
+			proxyType = 1;
+			remoteGlobalIDString = D962E56386A8B7907F91B51A;
+			remoteInfo = PromptDockMobile;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		C2CF39C003014DD57D6137FE /* Phase1Models.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Phase1Models.swift;
+			path = PromptDock/Models/Phase1Models.swift;
+			sourceTree = "<group>";
+		};
+		833FD8AD6945F119D5B848B5 /* Prompt.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Prompt.swift;
+			path = PromptDock/Models/Prompt.swift;
+			sourceTree = "<group>";
+		};
+		25F765A9929E1A0A2BBF8DA8 /* PromptCategory.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = PromptCategory.swift;
+			path = PromptDock/Models/PromptCategory.swift;
+			sourceTree = "<group>";
+		};
+		D4342964F928B65CF5CB2DD3 /* PromptTemplate.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = PromptTemplate.swift;
+			path = PromptDock/Shared/PromptTemplate.swift;
+			sourceTree = "<group>";
+		};
+		3F9CFB7739DA9575DEB538C3 /* WidgetPromptSnapshot.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = WidgetPromptSnapshot.swift;
+			path = PromptDock/Shared/WidgetPromptSnapshot.swift;
+			sourceTree = "<group>";
+		};
+		4E0BE0BA961DB34721321415 /* AppLanguage.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = AppLanguage.swift;
+			path = PromptDock/Services/AppLanguage.swift;
+			sourceTree = "<group>";
+		};
+		DFA6804FE11BF7219D995214 /* AirCrashReports.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = AirCrashReports.swift;
+			path = PromptDock/Services/AirCrashReports.swift;
+			sourceTree = "<group>";
+		};
+		1770638B85A1BE55471898E3 /* AirDeviceProof.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = AirDeviceProof.swift;
+			path = PromptDock/Services/AirDeviceProof.swift;
+			sourceTree = "<group>";
+		};
+		4E3C6336672537C39B022D6F /* AppFeedback.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = AppFeedback.swift;
+			path = PromptDock/Services/AppFeedback.swift;
+			sourceTree = "<group>";
+		};
+		A9FE0622A9F5103A1B641E8A /* BackupService.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = BackupService.swift;
+			path = PromptDock/Services/BackupService.swift;
+			sourceTree = "<group>";
+		};
+		784C95A357052B469CADC4A0 /* BackupPanel.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = BackupPanel.swift;
+			path = PromptDock/Services/BackupPanel.swift;
+			sourceTree = "<group>";
+		};
+		093D2E31C9A5093FFB2AA227 /* BackupArchive.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = BackupArchive.swift;
+			path = PromptDock/Services/BackupArchive.swift;
+			sourceTree = "<group>";
+		};
+		2DBD9E57CFD35CA9DC318702 /* LocalSafetyCopy.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = LocalSafetyCopy.swift;
+			path = PromptDock/Services/LocalSafetyCopy.swift;
+			sourceTree = "<group>";
+		};
+		2C58982680292853677D276B /* PortableBackup.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = PortableBackup.swift;
+			path = PromptDock/Services/PortableBackup.swift;
+			sourceTree = "<group>";
+		};
+		4421ACFA3AC8942C737ECAD7 /* DataSafety.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = DataSafety.swift;
+			path = PromptDock/Services/DataSafety.swift;
+			sourceTree = "<group>";
+		};
+		8F00B1CBC0AD7E7B57633191 /* PromptSearchService.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = PromptSearchService.swift;
+			path = PromptDock/Services/PromptSearchService.swift;
+			sourceTree = "<group>";
+		};
+		30CF4EB91849251C1B799696 /* Localizable.xcstrings */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.json.xcstrings;
+			name = Localizable.xcstrings;
+			path = PromptDock/Resources/Localizable.xcstrings;
+			sourceTree = "<group>";
+		};
+		DB2963A0D78945245DD07C78 /* PrivacyInfo.xcprivacy */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xml;
+			name = PrivacyInfo.xcprivacy;
+			path = MobileResources/PrivacyInfo.xcprivacy;
+			sourceTree = "<group>";
+		};
+		1954A231A4951DDD05209081 /* AppIcon.icon */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.iconcomposer.icon;
+			name = AppIcon.icon;
+			path = MobileResources/AppIcon.icon;
+			sourceTree = "<group>";
+		};
+		E5BBB1C4DBC47CB0ACB2A0F8 /* Assets.xcassets */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			name = Assets.xcassets;
+			path = MobileResources/Assets.xcassets;
+			sourceTree = "<group>";
+		};
+		61178CDAEE6518A4E9A9D67D /* PromptDockMobile.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = PromptDockMobile.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		A5BC869E76BE39FD72928672 /* PromptDockMobileTests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = PromptDockMobileTests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		B1D702459399A2512FBA5A40 /* Mobile */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Mobile;
+			sourceTree = "<group>";
+		};
+		CA97E8B2AD0285C35A674CFC /* MobileTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MobileTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		8FE375B9428A7CD62889D891 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+	);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FA740AEDC3F75CD58CAC6FB9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+	);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		FE0A091FDBFB3E9C31B7A1BD /* Products */ = {
+			isa = PBXGroup;
+			children = (
+		61178CDAEE6518A4E9A9D67D /* PromptDockMobile.app */,
+		A5BC869E76BE39FD72928672 /* PromptDockMobileTests.xctest */,
+	);
+			name = "Products";
+			sourceTree = "<group>";
+		};
+		2D9E53C6EC1C4B16AB3EC700 /* Shared Files */ = {
+			isa = PBXGroup;
+			children = (
+		C2CF39C003014DD57D6137FE /* Phase1Models.swift */,
+		833FD8AD6945F119D5B848B5 /* Prompt.swift */,
+		25F765A9929E1A0A2BBF8DA8 /* PromptCategory.swift */,
+		D4342964F928B65CF5CB2DD3 /* PromptTemplate.swift */,
+		3F9CFB7739DA9575DEB538C3 /* WidgetPromptSnapshot.swift */,
+		4E0BE0BA961DB34721321415 /* AppLanguage.swift */,
+		DFA6804FE11BF7219D995214 /* AirCrashReports.swift */,
+		1770638B85A1BE55471898E3 /* AirDeviceProof.swift */,
+		4E3C6336672537C39B022D6F /* AppFeedback.swift */,
+		A9FE0622A9F5103A1B641E8A /* BackupService.swift */,
+		784C95A357052B469CADC4A0 /* BackupPanel.swift */,
+		093D2E31C9A5093FFB2AA227 /* BackupArchive.swift */,
+		2DBD9E57CFD35CA9DC318702 /* LocalSafetyCopy.swift */,
+		2C58982680292853677D276B /* PortableBackup.swift */,
+		4421ACFA3AC8942C737ECAD7 /* DataSafety.swift */,
+		8F00B1CBC0AD7E7B57633191 /* PromptSearchService.swift */,
+		30CF4EB91849251C1B799696 /* Localizable.xcstrings */,
+		DB2963A0D78945245DD07C78 /* PrivacyInfo.xcprivacy */,
+	);
+			name = "Shared Files";
+			sourceTree = "<group>";
+		};
+		476968BFD9FA152F0D258D1D /* Mobile Resources */ = {
+			isa = PBXGroup;
+			children = (
+		1954A231A4951DDD05209081 /* AppIcon.icon */,
+		E5BBB1C4DBC47CB0ACB2A0F8 /* Assets.xcassets */,
+	);
+			name = "Mobile Resources";
+			sourceTree = "<group>";
+		};
+		E7AE094201C2565BEF4EFF77 /* PromptDock Mobile */ = {
+			isa = PBXGroup;
+			children = (
+		B1D702459399A2512FBA5A40 /* Mobile */,
+		CA97E8B2AD0285C35A674CFC /* MobileTests */,
+		2D9E53C6EC1C4B16AB3EC700 /* Shared Files */,
+		476968BFD9FA152F0D258D1D /* Mobile Resources */,
+		FE0A091FDBFB3E9C31B7A1BD /* Products */,
+	);
+			name = "PromptDock Mobile";
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D962E56386A8B7907F91B51A /* PromptDockMobile */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A65E88DD8C0E7208E1EDEE78 /* PromptDockMobile configurations */;
+			buildPhases = (
+		952F545E35664686772619AD /* Sources */,
+		8FE375B9428A7CD62889D891 /* Frameworks */,
+		0AB9068A4A44FA42F28A623D /* Resources */,
+	);
+			buildRules = (
+	);
+			dependencies = (
+	);
+			fileSystemSynchronizedGroups = (
+		B1D702459399A2512FBA5A40 /* Mobile */,
+	);
+			name = PromptDockMobile;
+			productName = PromptDockMobile;
+			productReference = 61178CDAEE6518A4E9A9D67D /* PromptDockMobile.app */;
+			productType = "com.apple.product-type.application";
+		};
+		9CEFDE43F9BED1C1AF34A10D /* PromptDockMobileTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 847E932D29A8FFC563C25560 /* PromptDockMobileTests configurations */;
+			buildPhases = (
+		BCCE61661274619F7FB50FDA /* Sources */,
+		FA740AEDC3F75CD58CAC6FB9 /* Frameworks */,
+		EFBAD6C65AB8D81197C75E53 /* Resources */,
+	);
+			buildRules = (
+	);
+			dependencies = (
+		E9FAD0C6CD43534327C0AF90 /* PBXTargetDependency */,
+	);
+			fileSystemSynchronizedGroups = (
+		CA97E8B2AD0285C35A674CFC /* MobileTests */,
+	);
+			name = PromptDockMobileTests;
+			productName = PromptDockMobileTests;
+			productReference = A5BC869E76BE39FD72928672 /* PromptDockMobileTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		98F54143AB4E86B28C3AFEE0 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+		BuildIndependentTargetsInParallel = 1;
+		TargetAttributes = {
+            D962E56386A8B7907F91B51A = {
+                DevelopmentTeam = DRTX2F64JT;
+                ProvisioningStyle = Automatic;
+                SystemCapabilities = { com.apple.Push = { enabled = 1; }; com.apple.BackgroundModes = { enabled = 1; }; com.apple.iCloud = { enabled = 1; }; };
+            };
+            9CEFDE43F9BED1C1AF34A10D = { TestTargetID = D962E56386A8B7907F91B51A; };
+        };
+	};
+			buildConfigurationList = FBD3510CED826C9DAA696E48 /* project configurations */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+		en,
+		Base,
+		"zh-Hans",
+	);
+			mainGroup = E7AE094201C2565BEF4EFF77 /* PromptDock Mobile */;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = FE0A091FDBFB3E9C31B7A1BD /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+		D962E56386A8B7907F91B51A /* PromptDockMobile */,
+		9CEFDE43F9BED1C1AF34A10D /* PromptDockMobileTests */,
+	);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		0AB9068A4A44FA42F28A623D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+		9DC3143A1709481B89EA829C /* Localizable.xcstrings in Resources */,
+		0661FF33C3F8A76FA585BB35 /* PrivacyInfo.xcprivacy in Resources */,
+		24B030B823834074C7DE8060 /* AppIcon.icon in Resources */,
+		7225DEF526ED1628FCE0E504 /* Assets.xcassets in Resources */,
+	);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EFBAD6C65AB8D81197C75E53 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+	);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		952F545E35664686772619AD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+		77B9DDDCE052DBD7363D8646 /* Phase1Models.swift in Sources */,
+		8E67B1C42E379BFE2A6CF9C4 /* Prompt.swift in Sources */,
+		0077F5CABBE7F30F6AB1F578 /* PromptCategory.swift in Sources */,
+		6EDA18C6B0CD457CFEEC6B94 /* PromptTemplate.swift in Sources */,
+		600F17E60A609F7B2DC6C10E /* WidgetPromptSnapshot.swift in Sources */,
+		5C5ED9A74FFF098AE402B25D /* AppLanguage.swift in Sources */,
+		ADE2CC729D46A687296163F9 /* AirCrashReports.swift in Sources */,
+		D97824D6CB4D972710BA936A /* AirDeviceProof.swift in Sources */,
+		3135BC5211401B61D3A24848 /* AppFeedback.swift in Sources */,
+		184EAEAD4E260C5B84926877 /* BackupService.swift in Sources */,
+		36EB0EF64BF3C0FEE3B3E7C7 /* BackupPanel.swift in Sources */,
+		4A9E4CCC91DE8DDBC881BE19 /* BackupArchive.swift in Sources */,
+		C8CB446838E20F5B72336EDB /* LocalSafetyCopy.swift in Sources */,
+		716B648BB93871CD88630AE4 /* PortableBackup.swift in Sources */,
+		F5F5C415D4F36EC975D07140 /* DataSafety.swift in Sources */,
+		923B5D9B4FD1C0F3D5F869EA /* PromptSearchService.swift in Sources */,
+	);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BCCE61661274619F7FB50FDA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+	);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		E9FAD0C6CD43534327C0AF90 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D962E56386A8B7907F91B51A /* PromptDockMobile */;
+			targetProxy = D799BAE6088A90139B415FCC /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		89E1FD6268CC0F221A2BE178 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+		CLANG_ENABLE_MODULES = YES;
+		IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+		SDKROOT = iphoneos;
+		SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+		SUPPORTS_MACCATALYST = NO;
+		SWIFT_VERSION = 5.0;
+		TARGETED_DEVICE_FAMILY = 1;
+		ENABLE_TESTABILITY = YES;
+		SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+		SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+		DEBUG_INFORMATION_FORMAT = dwarf;
+	};
+			name = Debug;
+		};
+		E6DE6C99132752C914FEF632 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+		CLANG_ENABLE_MODULES = YES;
+		IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+		SDKROOT = iphoneos;
+		SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+		SUPPORTS_MACCATALYST = NO;
+		SWIFT_VERSION = 5.0;
+		TARGETED_DEVICE_FAMILY = 1;
+		SWIFT_COMPILATION_MODE = wholemodule;
+		SWIFT_OPTIMIZATION_LEVEL = "-O";
+		DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+		VALIDATE_PRODUCT = YES;
+	};
+			name = Release;
+		};
+		C75F1DD5DA8E4CDA17B994D1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+		CODE_SIGN_STYLE = Automatic;
+		DEVELOPMENT_TEAM = DRTX2F64JT;
+		CURRENT_PROJECT_VERSION = 7;
+		GENERATE_INFOPLIST_FILE = YES;
+		MARKETING_VERSION = 1.0;
+		PRODUCT_NAME = "$(TARGET_NAME)";
+		ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+		EXCLUDED_SOURCE_FILE_NAMES = "$(inherited) $(EXCLUDED_ICON_$(XCODE_VERSION_MAJOR))";
+		EXCLUDED_ICON_1600 = AppIcon.icon;
+		INFOPLIST_KEY_CFBundleDisplayName = PromptDock;
+		INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+		INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+		INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+		INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+		LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+		PRODUCT_BUNDLE_IDENTIFIER = com.banghequ.PromptDock;
+		CODE_SIGN_ENTITLEMENTS = MobileResources/Cloud.entitlements;
+		INFOPLIST_FILE = MobileResources/Info.plist;
+		PROMPTDOCK_APS_ENV = development;
+		PRODUCT_MODULE_NAME = PromptDockMobile;
+	};
+			name = Debug;
+		};
+		3CD5D1E46639891934BCB22A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+		CODE_SIGN_STYLE = Automatic;
+		DEVELOPMENT_TEAM = DRTX2F64JT;
+		CURRENT_PROJECT_VERSION = 7;
+		GENERATE_INFOPLIST_FILE = YES;
+		MARKETING_VERSION = 1.0;
+		PRODUCT_NAME = "$(TARGET_NAME)";
+		ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+		EXCLUDED_SOURCE_FILE_NAMES = "$(inherited) $(EXCLUDED_ICON_$(XCODE_VERSION_MAJOR))";
+		EXCLUDED_ICON_1600 = AppIcon.icon;
+		INFOPLIST_KEY_CFBundleDisplayName = PromptDock;
+		INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+		INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+		INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+		INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+		LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+		PRODUCT_BUNDLE_IDENTIFIER = com.banghequ.PromptDock;
+		CODE_SIGN_ENTITLEMENTS = MobileResources/Cloud.entitlements;
+		INFOPLIST_FILE = MobileResources/Info.plist;
+		PROMPTDOCK_APS_ENV = production;
+		PRODUCT_MODULE_NAME = PromptDockMobile;
+	};
+			name = Release;
+		};
+		9D66173279EF2A45151524B2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+		CODE_SIGN_STYLE = Automatic;
+		DEVELOPMENT_TEAM = DRTX2F64JT;
+		CURRENT_PROJECT_VERSION = 7;
+		GENERATE_INFOPLIST_FILE = YES;
+		MARKETING_VERSION = 1.0;
+		PRODUCT_NAME = "$(TARGET_NAME)";
+		BUNDLE_LOADER = "$(TEST_HOST)";
+		PRODUCT_BUNDLE_IDENTIFIER = com.banghequ.PromptDock.MobileTests;
+		TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PromptDockMobile.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PromptDockMobile";
+		SKIP_INSTALL = YES;
+	};
+			name = Debug;
+		};
+		DE1D6675FC0E55ADBDB6A6E0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+		CODE_SIGN_STYLE = Automatic;
+		DEVELOPMENT_TEAM = DRTX2F64JT;
+		CURRENT_PROJECT_VERSION = 7;
+		GENERATE_INFOPLIST_FILE = YES;
+		MARKETING_VERSION = 1.0;
+		PRODUCT_NAME = "$(TARGET_NAME)";
+		BUNDLE_LOADER = "$(TEST_HOST)";
+		PRODUCT_BUNDLE_IDENTIFIER = com.banghequ.PromptDock.MobileTests;
+		TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PromptDockMobile.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PromptDockMobile";
+		SKIP_INSTALL = YES;
+	};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		FBD3510CED826C9DAA696E48 /* project configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+		89E1FD6268CC0F221A2BE178 /* Debug */,
+		E6DE6C99132752C914FEF632 /* Release */,
+	);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A65E88DD8C0E7208E1EDEE78 /* PromptDockMobile configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+		C75F1DD5DA8E4CDA17B994D1 /* Debug */,
+		3CD5D1E46639891934BCB22A /* Release */,
+	);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		847E932D29A8FFC563C25560 /* PromptDockMobileTests configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+		9D66173279EF2A45151524B2 /* Debug */,
+		DE1D6675FC0E55ADBDB6A6E0 /* Release */,
+	);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+}
