@@ -1,0 +1,7 @@
+/out/
+/*.log
+/*.plist
+/*.entitlements
+/PDProbe.xcodeproj/
+
+/MacPair/pair-*/

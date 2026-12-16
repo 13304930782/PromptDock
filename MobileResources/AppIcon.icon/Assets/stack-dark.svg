@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect x="271" y="223" width="581" height="452" rx="109" fill="#478CC7"/>
+  <!-- Retain the original blue under the front cutouts, entirely occluded elsewhere. -->
+  <rect x="287" y="420" width="366" height="249" fill="#67B8F8"/>
+</svg>
